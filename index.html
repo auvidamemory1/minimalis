@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>The Wedding Of Jungkook dan Lisa</title>
+<title>The Wedding Of Jungkook &amp; Lisa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -439,7 +439,7 @@ section { padding: 34px 20px; }
 @keyframes strip-right-loop { 0% { transform: translateX(-50%); } 100% { transform: translateX(0%); } }
 .strip:hover .strip-track { animation-play-state: paused; }
 
-/* Couple + Hiasan Bunga Bagian Bawah Saja (nyatu dengan tema) */
+/* Couple + Hiasan Bingkai 1001343795.png */
 .greet { text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 22px; line-height: 1.6; }
 .person { text-align: center; margin-bottom: 28px; }
 .couple-frame {
@@ -592,7 +592,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.85; 
 <div class="cover" id="cover">
   <div class="cover-box" id="coverBox">
     <p style="font-size:11px; letter-spacing:3px; text-transform:uppercase;">The Wedding Of</p>
-    <h1 class="serif" id="coverTitle">Jungkook dan Lisa</h1>
+    <h1 class="serif" id="coverTitle">Jungkook<br>&amp;<br>Lisa</h1>
     <div class="guest-box">
       <small>Kepada Yth. Bapak/Ibu/Saudara/i</small>
       <strong id="guestName">Tamu Undangan</strong>
@@ -619,7 +619,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.85; 
     <img class="hero-img slide-up" id="heroImg" src="foto-cover.jpg" alt="Foto cover" />
     <div class="hero-info slide-up">
       <p class="muted">The Wedding Of</p>
-      <h2 class="serif" id="heroTitle">Jungkook dan Lisa</h2>
+      <h2 class="serif" id="heroTitle">Jungkook<br>&amp;<br>Lisa</h2>
       <p class="muted" id="heroDate" style="margin-top:4px;">10 Januari 2027</p>
       <p style="font-size:11px; letter-spacing:2px; margin-top:14px; color:var(--accent); font-weight:600;">SAVE THE DATE</p>
       <div class="cd">
@@ -657,7 +657,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.85; 
       <div class="couple-frame">
         <img class="portrait" id="brideImg" src="lisa.jpg" alt="Mempelai Wanita" />
         <div class="floral-bottom-wrap" aria-hidden="true">
-          <img class="floral-bottom" src="1001343795-bawah.jpg" alt="" />
+          <img class="floral-bottom" src="1001343795.png" alt="" />
         </div>
       </div>
       <h3 class="serif" id="brideName">Lalisa</h3>
@@ -668,7 +668,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.85; 
       <div class="couple-frame">
         <img class="portrait" id="groomImg" src="jungkook.jpg" alt="Mempelai Pria" />
         <div class="floral-bottom-wrap" aria-hidden="true">
-          <img class="floral-bottom" src="1001343795-bawah.jpg" alt="" />
+          <img class="floral-bottom" src="1001343795.png" alt="" />
         </div>
       </div>
       <h3 class="serif" id="groomName">Jeon Jungkook</h3>
@@ -730,7 +730,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.85; 
 
   <!-- WISHES & GIFT -->
   <section id="sec-wishes">
-    <h2 class="title serif slide-up">Wishes & RSVP</h2>
+    <h2 class="title serif slide-up">Wishes &amp; RSVP</h2>
     <form id="wishForm" class="slide-up">
       <input id="wName" type="text" placeholder="Nama Anda" required />
       <select id="wStatus" required>
@@ -739,7 +739,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.85; 
         <option value="Ragu-ragu">Ragu-ragu</option>
         <option value="Tidak Hadir">Tidak Hadir</option>
       </select>
-      <textarea id="wText" rows="3" placeholder="Ucapan & doa..." required></textarea>
+      <textarea id="wText" rows="3" placeholder="Ucapan &amp; doa..." required></textarea>
       <button class="btn" type="submit">Kirim Konfirmasi</button>
     </form>
     <div class="wishes" id="wishList">
@@ -951,24 +951,29 @@ const bindCopyButtons = () => {
 bindCopyButtons();
 
 const escapeHtml = (str) => String(str || "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+const extractDriveId = (url) => {
+  const raw = String(url || "").trim();
+  if (!raw) return "";
+  const m = raw.match(/\/d\/([-\w]{25,})/) || raw.match(/[?&]id=([-\w]{25,})/) || raw.match(/^[-\w]{25,}$/);
+  return m ? (m[1] || m[0]) : "";
+};
 const driveToImg = (url, fallback) => {
-  if (!url) return fallback;
-  const raw = String(url).trim();
-  const idMatch = raw.match(/\/d\/([-\w]{25,})/) || raw.match(/[?&]id=([-\w]{25,})/) || raw.match(/[-\w]{25,}/);
-  if (idMatch && (raw.includes("drive.google.com") || raw.includes("docs.google.com") || /^[-\w]{25,}$/.test(raw))) {
-    const fileId = idMatch[1] || idMatch[0];
-    return `https://lh3.googleusercontent.com/d/${fileId}=w1200`;
-  }
+  const raw = String(url || "").trim();
+  if (!raw) return fallback;
+  const id = extractDriveId(raw);
+  if (id) return `https://drive.google.com/thumbnail?id=${id}&sz=w1200`;
   return raw;
 };
 const attachDriveFallback = (imgEl, rawUrl, fallback) => {
-  const m = String(rawUrl || "").match(/\/d\/([-\w]{25,})/) || String(rawUrl || "").match(/[?&]id=([-\w]{25,})/) || String(rawUrl || "").match(/[-\w]{25,}/);
-  const fileId = m ? (m[1] || m[0]) : "";
-  if (!fileId) return;
+  const id = extractDriveId(rawUrl);
+  if (!id) {
+    imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = fallback; };
+    return;
+  }
   let step = 0;
   const fallbacks = [
-    `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200`,
-    `https://drive.google.com/uc?export=view&id=${fileId}`,
+    `https://lh3.googleusercontent.com/d/${id}=w1200`,
+    `https://drive.google.com/uc?export=view&id=${id}`,
     fallback
   ];
   imgEl.onerror = () => {
@@ -978,6 +983,13 @@ const attachDriveFallback = (imgEl, rawUrl, fallback) => {
       imgEl.onerror = null;
     }
   };
+};
+const formatCoupleTitleHtml = (raw) => {
+  const s = String(raw || "").trim();
+  if (!s) return "Jungkook<br>&amp;<br>Lisa";
+  const m = s.match(/^(.+?)\s+(?:dan|&|and)\s+(.+)$/i);
+  if (m) return `${escapeHtml(m[1].trim())}<br>&amp;<br>${escapeHtml(m[2].trim())}`;
+  return escapeHtml(s);
 };
 const formatParents = (raw, role) => {
   const s = String(raw || "").trim();
@@ -1055,10 +1067,10 @@ async function loadSpreadsheetData() {
       return "";
     };
 
-    const isShifted = (getVal(row, 6) && (getVal(row, 6).toLowerCase().includes(" dan ") || getVal(row, 7))) && !getVal(row, 5)?.toLowerCase().includes(" dan ");
+    const isShifted = Boolean(getVal(row, 6) && (getVal(row, 6).toLowerCase().includes(" dan ") || getVal(row, 7)) && !(getVal(row, 5) || "").toLowerCase().includes(" dan "));
     const off = isShifted ? 1 : 0;
 
-    let tema = findColByLabel(["tema", "warna", "theme"]) || (isShifted ? getVal(row, 5) : (getVal(row, 29) || getVal(row, 4)));
+    let tema = findColByLabel(["warna", "tema", "theme"]) || (isShifted ? getVal(row, 5) : (getVal(row, 29) || getVal(row, 4)));
     if (!themeParam) applyTheme(tema || "slate");
 
     const coverTitle = getVal(row, 5 + off), brideName = getVal(row, 6 + off), brideParents = getVal(row, 7 + off);
@@ -1070,7 +1082,12 @@ async function loadSpreadsheetData() {
     const giftAddr = getVal(row, 23 + off), story1 = getVal(row, 24 + off), story2 = getVal(row, 25 + off), story3 = getVal(row, 26 + off);
     const musikRaw = getVal(row, 27 + off);
 
-    if (coverTitle) { document.title = `The Wedding Of ${coverTitle}`; document.getElementById("coverTitle").textContent = coverTitle; document.getElementById("heroTitle").textContent = coverTitle; }
+    if (coverTitle) {
+      document.title = `The Wedding Of ${coverTitle.replace(/\s+(?:dan|&|and)\s+/i, " & ")}`;
+      const titleHtml = formatCoupleTitleHtml(coverTitle);
+      document.getElementById("coverTitle").innerHTML = titleHtml;
+      document.getElementById("heroTitle").innerHTML = titleHtml;
+    }
     if (fotoCover) {
       const coverUrl = driveToImg(fotoCover, "foto-cover.jpg");
       document.getElementById("coverBox").style.backgroundImage = `linear-gradient(to top, rgba(24, 20, 18, 0.90) 24%, rgba(24, 20, 18, 0.18) 68%), url("${coverUrl}")`;
@@ -1136,8 +1153,8 @@ async function loadSpreadsheetData() {
       const val = String(raw || "").trim();
       if (!val) return "jalaring-tresna.mp3";
       if (/^https?:\/\//i.test(val)) {
-        const m = val.match(/\/d\/([-\w]{25,})/) || val.match(/[?&]id=([-\w]{25,})/) || val.match(/[-\w]{25,}/);
-        return (val.includes("drive.google.com") && m) ? `https://drive.google.com/uc?export=download&id=${m[1] || m[0]}` : val;
+        const id = extractDriveId(val);
+        return (val.includes("drive.google.com") && id) ? `https://drive.google.com/uc?export=download&id=${id}` : val;
       }
       if (/\.(mp3|wav|m4a|ogg|aac)$/i.test(val)) return val;
       const slug = val.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
