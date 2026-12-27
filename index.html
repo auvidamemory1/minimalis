@@ -9,10 +9,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
 /* =========================================================
-   DETAIL WARNA / TEMA (Cream, Abu, dan Coklat) - Sewarna & Harmonis
-   1. Cream (Default) : Nuansa krem hangat sejenis dengan latar #E5D2BC, seksi #DEC8AF, kartu #EFE1CE, teks utama #3B2818, teks pendukung #6C5540, aksen #8A5A2B.
-   2. Abu             : Nuansa abu-abu sejenis dengan latar #C8C5C0, seksi #D3D0CB, kartu #DFDDD9, teks utama #2B2927, teks pendukung #585550, aksen #64615B.
-   3. Coklat          : Nuansa cokelat kayu sejenis dengan latar #6E472B, seksi #794F31, kartu #875938, teks utama #FBF1E4, teks pendukung #E4CCB0, aksen #C99663 dengan tinta #2E1B0E.
+   DETAIL WARNA / TEMA (Cream, Abu, dan Dark Coklat) - Sewarna & Harmonis
+   1. Cream      : Nuansa krem hangat sejenis dengan latar #E5D2BC, seksi #DEC8AF, kartu #EFE1CE, teks utama #3B2818, teks pendukung #6C5540, aksen #8A5A2B dengan tinta #FBF4EA.
+   2. Abu        : Nuansa abu-abu sejenis dengan latar #C8C5C0, seksi #D3D0CB, kartu #DFDDD9, teks utama #2B2927, teks pendukung #585550, aksen #64615B dengan tinta #F5F4F1.
+   3. Dark Coklat: Nuansa dark coklat kayu pekat sejenis dengan latar #3D2414, seksi #492C19, kartu #563520, teks utama #F7EBDC, teks pendukung #D8BE9E, aksen #B8824A dengan tinta #24140A.
 ========================================================= */
 :root,
 body[data-theme="cream"] {
@@ -40,15 +40,15 @@ body[data-theme="abu"] {
 }
 
 body[data-theme="coklat"] {
-  --bg: #6E472B;
-  --paper: #794F31;
-  --card: #875938;
-  --ink: #FBF1E4;
-  --muted: #E4CCB0;
-  --line: rgba(251, 241, 228, 0.15);
-  --accent: #C99663;
-  --accent-ink: #2E1B0E;
-  --page-bg: #633F25;
+  --bg: #3D2414;
+  --paper: #492C19;
+  --card: #563520;
+  --ink: #F7EBDC;
+  --muted: #D8BE9E;
+  --line: rgba(247, 235, 220, 0.14);
+  --accent: #B8824A;
+  --accent-ink: #24140A;
+  --page-bg: #331D10;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -452,7 +452,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.85; 
 }
 </style>
 </head>
-<body data-theme="abu">
+<body data-theme="cream">
 <div class="preloader" id="preloader">♥ ♥ ♥</div>
 <audio id="bgMusic" src="jalaring-tresna.mp3" preload="metadata" loop></audio>
 
@@ -905,15 +905,15 @@ const THEME_PALETTES = {
     "--page-bg": "#CECBC6"
   },
   coklat: {
-    "--bg": "#6E472B",
-    "--paper": "#794F31",
-    "--card": "#875938",
-    "--ink": "#FBF1E4",
-    "--muted": "#E4CCB0",
-    "--line": "rgba(251, 241, 228, 0.15)",
-    "--accent": "#C99663",
-    "--accent-ink": "#2E1B0E",
-    "--page-bg": "#633F25"
+    "--bg": "#3D2414",
+    "--paper": "#492C19",
+    "--card": "#563520",
+    "--ink": "#F7EBDC",
+    "--muted": "#D8BE9E",
+    "--line": "rgba(247, 235, 220, 0.14)",
+    "--accent": "#B8824A",
+    "--accent-ink": "#24140A",
+    "--page-bg": "#331D10"
   }
 };
 
@@ -946,10 +946,10 @@ const applyTheme = (temaText) => {
 const inferredUrlTheme =
   themeParam ||
   ((weddingSlug.toLowerCase().includes("abu") || rawSearch.toLowerCase().includes("abu")) ? "abu" : "") ||
-  ((weddingSlug.toLowerCase().includes("coklat") || weddingSlug.toLowerCase().includes("cokelat")) ? "coklat" : "") ||
+  ((weddingSlug.toLowerCase().includes("coklat") || weddingSlug.toLowerCase().includes("cokelat") || weddingSlug.toLowerCase().includes("dark")) ? "coklat" : "") ||
   (weddingSlug.toLowerCase().includes("cream") ? "cream" : "");
 
-applyTheme(inferredUrlTheme || document.body.getAttribute("data-theme") || "abu");
+applyTheme(inferredUrlTheme || document.body.getAttribute("data-theme") || "cream");
 syncPreloaderTheme();
 
 // Helper: ekstrak nomor rekening untuk tombol salin
@@ -987,7 +987,7 @@ async function loadSpreadsheetData() {
       return colWeddingSlug === target || (autoSlug && autoSlug === target);
     }) || rows[0];
 
-    // Cari kolom bertema/warna secara dinamis dari header jika tersedia, lalu fallback ke kolom AD (29) dan E (4)
+    // Ambil tema dari spreadsheet (kolom header tema/warna, kolom AD/29, kolom E/4, atau nilai tema yang cocok di baris tersebut)
     const cols = (json.table && json.table.cols) || [];
     let dynThemeIdx = -1;
     cols.forEach((c, i) => {
@@ -996,7 +996,16 @@ async function loadSpreadsheetData() {
         dynThemeIdx = i;
       }
     });
-    const tema = (dynThemeIdx > -1 ? getVal(row, dynThemeIdx) : "") || getVal(row, 29) || getVal(row, 4);
+    let tema = (dynThemeIdx > -1 ? getVal(row, dynThemeIdx) : "") || getVal(row, 29) || getVal(row, 4);
+    if (!tema && row && Array.isArray(row.c)) {
+      for (let i = 0; i < row.c.length; i++) {
+        const v = getVal(row, i).toLowerCase();
+        if (v === "cream" || v === "krem" || v === "abu" || v === "grey" || v === "gray" || v.includes("coklat") || v.includes("cokelat") || v.includes("dark")) {
+          tema = getVal(row, i);
+          break;
+        }
+      }
+    }
     const coverTitle = getVal(row, 5);        // F: Nama Tampilan di cover
     const brideName = getVal(row, 6);         // G: Nama lengkap mempelai wanita
     const brideParents = getVal(row, 7);      // H: Nama Orang tua Mempelai Wanita
