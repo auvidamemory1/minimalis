@@ -9,46 +9,46 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
 /* =========================================================
-   DETAIL WARNA / TEMA (Cream, Abu, dan Coklat)
-   1. Cream (Default) : Nuansa krem/sand hangat lembut dengan latar #E5D2BC dan #DEC8AF, kartu krem muda/gading #F7EFE4, teks utama cokelat tua #362415, teks pendukung cokelat sedang #6E5844, aksen #8C5828.
-   2. Abu             : Nuansa abu-abu muda hangat/stone lembut dengan latar #C9C6C1 dan #D6D3CE, kartu abu muda/gading lembut #EAE8E4, teks utama gelap keabu-abuan #242321, teks pendukung abu-abu sedang #5A5752, aksen #5B5852.
-   3. Coklat (Coklat Kayu): Nuansa cokelat kayu hangat dengan latar #6E472B dan #7D5233 (bingkai #593820), kartu kayu cerah #946643, teks utama putih gading hangat #FFF7EC, teks pendukung krem keemasan #EAD4B9, aksen kayu madu #E2B07E dengan tinta #3A2210.
+   DETAIL WARNA / TEMA (Cream, Abu, dan Coklat) - Sewarna & Harmonis
+   1. Cream (Default) : Nuansa krem hangat sejenis dengan latar #E5D2BC, seksi #DEC8AF, kartu #EFE1CE, teks utama #3B2818, teks pendukung #6C5540, aksen #8A5A2B.
+   2. Abu             : Nuansa abu-abu sejenis dengan latar #C8C5C0, seksi #D3D0CB, kartu #DFDDD9, teks utama #2B2927, teks pendukung #585550, aksen #64615B.
+   3. Coklat          : Nuansa cokelat kayu sejenis dengan latar #6E472B, seksi #794F31, kartu #875938, teks utama #FBF1E4, teks pendukung #E4CCB0, aksen #C99663 dengan tinta #2E1B0E.
 ========================================================= */
 :root,
 body[data-theme="cream"] {
   --bg: #E5D2BC;
   --paper: #DEC8AF;
-  --card: #F7EFE4;
-  --ink: #362415;
-  --muted: #6E5844;
-  --line: rgba(54, 36, 21, 0.14);
-  --accent: #8C5828;
-  --accent-ink: #FFFFFF;
-  --page-bg: #E5D2BC;
+  --card: #EFE1CE;
+  --ink: #3B2818;
+  --muted: #6C5540;
+  --line: rgba(59, 40, 24, 0.13);
+  --accent: #8A5A2B;
+  --accent-ink: #FBF4EA;
+  --page-bg: #DFC9AF;
 }
 
 body[data-theme="abu"] {
-  --bg: #C9C6C1;
-  --paper: #D6D3CE;
-  --card: #EAE8E4;
-  --ink: #242321;
-  --muted: #5A5752;
-  --line: rgba(36, 35, 33, 0.14);
-  --accent: #5B5852;
-  --accent-ink: #FFFFFF;
-  --page-bg: #D6D3CE;
+  --bg: #C8C5C0;
+  --paper: #D3D0CB;
+  --card: #DFDDD9;
+  --ink: #2B2927;
+  --muted: #585550;
+  --line: rgba(43, 41, 39, 0.13);
+  --accent: #64615B;
+  --accent-ink: #F5F4F1;
+  --page-bg: #CECBC6;
 }
 
 body[data-theme="coklat"] {
   --bg: #6E472B;
-  --paper: #7D5233;
-  --card: #946643;
-  --ink: #FFF7EC;
-  --muted: #EAD4B9;
-  --line: rgba(255, 247, 236, 0.18);
-  --accent: #E2B07E;
-  --accent-ink: #3A2210;
-  --page-bg: #593820;
+  --paper: #794F31;
+  --card: #875938;
+  --ink: #FBF1E4;
+  --muted: #E4CCB0;
+  --line: rgba(251, 241, 228, 0.15);
+  --accent: #C99663;
+  --accent-ink: #2E1B0E;
+  --page-bg: #633F25;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -74,12 +74,12 @@ body {
 .serif { font-family: "Cormorant Garamond", serif; }
 .muted { color: var(--muted); font-size: 13px; line-height: 1.55; }
 
-/* Preloader (awalnya cream #E5D2BC saat tema abu, lalu menyesuaikan tema aktif) */
+/* Preloader (latar & warna love menyesuaikan tema aktif) */
 .preloader {
   position: fixed;
   inset: 0;
   z-index: 90;
-  background-color: #E5D2BC;
+  background-color: var(--bg);
   color: var(--ink);
   display: grid;
   place-items: center;
@@ -329,12 +329,12 @@ input, select, textarea {
   padding: 11px 12px;
   border-radius: 10px;
   border: 1px solid var(--line);
-  background: #FFFFFF;
+  background: var(--card);
   color: var(--ink);
   font-family: inherit;
   font-size: 13px;
 }
-input::placeholder, textarea::placeholder { color: #8A8179; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.85; }
 .wishes { display: grid; gap: 8px; }
 .wish {
   background: var(--card);
@@ -640,17 +640,11 @@ const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tq
 
 // Preloader (ditahan sampai data spreadsheet siap, maksimal 2.5 detik agar tidak macet)
 const preloader = document.getElementById("preloader");
-const syncPreloaderTheme = (themeName = "") => {
+const syncPreloaderTheme = () => {
   if (!preloader) return;
   const styles = getComputedStyle(document.body);
-  const currentTheme = (themeName || document.body.getAttribute("data-theme") || "cream").toLowerCase();
-  if (currentTheme === "abu") {
-    preloader.style.backgroundColor = "#E5D2BC";
-    preloader.style.color = styles.getPropertyValue("--ink").trim() || "#242321";
-  } else {
-    preloader.style.backgroundColor = styles.getPropertyValue("--bg").trim() || "";
-    preloader.style.color = styles.getPropertyValue("--ink").trim() || "";
-  }
+  preloader.style.backgroundColor = styles.getPropertyValue("--bg").trim() || "";
+  preloader.style.color = styles.getPropertyValue("--ink").trim() || "";
 };
 const hidePreloader = () => {
   syncPreloaderTheme();
@@ -891,35 +885,35 @@ const THEME_PALETTES = {
   cream: {
     "--bg": "#E5D2BC",
     "--paper": "#DEC8AF",
-    "--card": "#F7EFE4",
-    "--ink": "#362415",
-    "--muted": "#6E5844",
-    "--line": "rgba(54, 36, 21, 0.14)",
-    "--accent": "#8C5828",
-    "--accent-ink": "#FFFFFF",
-    "--page-bg": "#E5D2BC"
+    "--card": "#EFE1CE",
+    "--ink": "#3B2818",
+    "--muted": "#6C5540",
+    "--line": "rgba(59, 40, 24, 0.13)",
+    "--accent": "#8A5A2B",
+    "--accent-ink": "#FBF4EA",
+    "--page-bg": "#DFC9AF"
   },
   abu: {
-    "--bg": "#C9C6C1",
-    "--paper": "#D6D3CE",
-    "--card": "#EAE8E4",
-    "--ink": "#242321",
-    "--muted": "#5A5752",
-    "--line": "rgba(36, 35, 33, 0.14)",
-    "--accent": "#5B5852",
-    "--accent-ink": "#FFFFFF",
-    "--page-bg": "#D6D3CE"
+    "--bg": "#C8C5C0",
+    "--paper": "#D3D0CB",
+    "--card": "#DFDDD9",
+    "--ink": "#2B2927",
+    "--muted": "#585550",
+    "--line": "rgba(43, 41, 39, 0.13)",
+    "--accent": "#64615B",
+    "--accent-ink": "#F5F4F1",
+    "--page-bg": "#CECBC6"
   },
   coklat: {
     "--bg": "#6E472B",
-    "--paper": "#7D5233",
-    "--card": "#946643",
-    "--ink": "#FFF7EC",
-    "--muted": "#EAD4B9",
-    "--line": "rgba(255, 247, 236, 0.18)",
-    "--accent": "#E2B07E",
-    "--accent-ink": "#3A2210",
-    "--page-bg": "#593820"
+    "--paper": "#794F31",
+    "--card": "#875938",
+    "--ink": "#FBF1E4",
+    "--muted": "#E4CCB0",
+    "--line": "rgba(251, 241, 228, 0.15)",
+    "--accent": "#C99663",
+    "--accent-ink": "#2E1B0E",
+    "--page-bg": "#633F25"
   }
 };
 
@@ -944,13 +938,8 @@ const applyTheme = (temaText) => {
   document.body.style.background = palette["--page-bg"];
   const pre = document.getElementById("preloader");
   if (pre) {
-    if (chosen === "abu") {
-      pre.style.backgroundColor = "#E5D2BC";
-      pre.style.color = palette["--ink"];
-    } else {
-      pre.style.backgroundColor = palette["--bg"];
-      pre.style.color = palette["--ink"];
-    }
+    pre.style.backgroundColor = palette["--bg"];
+    pre.style.color = palette["--ink"];
   }
 };
 
