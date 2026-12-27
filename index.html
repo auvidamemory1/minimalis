@@ -953,8 +953,31 @@ bindCopyButtons();
 const escapeHtml = (str) => String(str || "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 const driveToImg = (url, fallback) => {
   if (!url) return fallback;
-  const m = String(url).match(/[-\w]{25,}/);
-  return m ? `https://drive.google.com/thumbnail?id=${m[0]}&sz=w1000` : url;
+  const raw = String(url).trim();
+  const idMatch = raw.match(/\/d\/([-\w]{25,})/) || raw.match(/[?&]id=([-\w]{25,})/) || raw.match(/[-\w]{25,}/);
+  if (idMatch && (raw.includes("drive.google.com") || raw.includes("docs.google.com") || /^[-\w]{25,}$/.test(raw))) {
+    const fileId = idMatch[1] || idMatch[0];
+    return `https://lh3.googleusercontent.com/d/${fileId}=w1200`;
+  }
+  return raw;
+};
+const attachDriveFallback = (imgEl, rawUrl, fallback) => {
+  const m = String(rawUrl || "").match(/\/d\/([-\w]{25,})/) || String(rawUrl || "").match(/[?&]id=([-\w]{25,})/) || String(rawUrl || "").match(/[-\w]{25,}/);
+  const fileId = m ? (m[1] || m[0]) : "";
+  if (!fileId) return;
+  let step = 0;
+  const fallbacks = [
+    `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200`,
+    `https://drive.google.com/uc?export=view&id=${fileId}`,
+    fallback
+  ];
+  imgEl.onerror = () => {
+    if (step < fallbacks.length) {
+      imgEl.src = fallbacks[step++];
+    } else {
+      imgEl.onerror = null;
+    }
+  };
 };
 const formatParents = (raw, role) => {
   const s = String(raw || "").trim();
@@ -1008,51 +1031,67 @@ async function loadSpreadsheetData() {
     let row = rows.find((r) => {
       if (!weddingSlug) return false;
       const target = weddingSlug.toLowerCase();
-      if (getVal(r, 30).toLowerCase() === target || makeSlug(getVal(r, 5)) === target) return true;
+      if (getVal(r, 30).toLowerCase() === target || makeSlug(getVal(r, 6)) === target || makeSlug(getVal(r, 5)) === target) return true;
       return Array.isArray(r.c) && r.c.some((_, idx) => { const val = getVal(r, idx).toLowerCase(); return val === target || makeSlug(val) === target; });
     });
     if (!row && !weddingSlug) {
       row = rows.find((r) => {
-        const title = getVal(r, 5).toLowerCase();
-        const groom = getVal(r, 8).toLowerCase();
+        const title = (getVal(r, 6) || getVal(r, 5)).toLowerCase();
+        const groom = (getVal(r, 9) || getVal(r, 8)).toLowerCase();
         return title.includes("jungkook") || groom.includes("jungkook");
       }) || rows[0];
     }
     if (!row) return;
 
     const cols = (json.table && json.table.cols) || [];
-    let tema = "";
-    for (let i = 0; i < cols.length; i++) {
-      const lbl = String((cols[i] && (cols[i].label || cols[i].id)) || "").toLowerCase();
-      if (lbl.includes("tema") || lbl.includes("warna") || lbl.includes("theme")) {
-        const candidate = getVal(row, i);
-        if (candidate) { tema = candidate; break; }
+    const findColByLabel = (keywords) => {
+      for (let i = 0; i < cols.length; i++) {
+        const lbl = String((cols[i] && (cols[i].label || cols[i].id)) || "").toLowerCase();
+        if (keywords.some((k) => lbl.includes(k))) {
+          const val = getVal(row, i);
+          if (val) return val;
+        }
       }
-    }
-    if (!tema) tema = getVal(row, 5) || getVal(row, 4);
+      return "";
+    };
+
+    const isShifted = (getVal(row, 6) && (getVal(row, 6).toLowerCase().includes(" dan ") || getVal(row, 7))) && !getVal(row, 5)?.toLowerCase().includes(" dan ");
+    const off = isShifted ? 1 : 0;
+
+    let tema = findColByLabel(["tema", "warna", "theme"]) || (isShifted ? getVal(row, 5) : (getVal(row, 29) || getVal(row, 4)));
     if (!themeParam) applyTheme(tema || "slate");
 
-    const coverTitle = getVal(row, 6), brideName = getVal(row, 7), brideParents = getVal(row, 8);
-    const groomName = getVal(row, 9), groomParents = getVal(row, 10), weddingDate = getVal(row, 11);
-    const akadRaw = getVal(row, 12), resepsiRaw = getVal(row, 13), loc1 = getVal(row, 14);
-    const map1 = getVal(row, 15), loc2 = getVal(row, 16) || loc1, map2 = getVal(row, 17) || map1;
-    const fotoCover = getVal(row, 18), fotoBride = getVal(row, 19), fotoGroom = getVal(row, 20);
-    const fotoGalRaw = getVal(row, 21), bank1 = getVal(row, 22), bank2 = getVal(row, 23);
-    const giftAddr = getVal(row, 24), story1 = getVal(row, 25), story2 = getVal(row, 26), story3 = getVal(row, 27);
-    const musikRaw = getVal(row, 28);
+    const coverTitle = getVal(row, 5 + off), brideName = getVal(row, 6 + off), brideParents = getVal(row, 7 + off);
+    const groomName = getVal(row, 8 + off), groomParents = getVal(row, 9 + off), weddingDate = getVal(row, 10 + off);
+    const akadRaw = getVal(row, 11 + off), resepsiRaw = getVal(row, 12 + off), loc1 = getVal(row, 13 + off);
+    const map1 = getVal(row, 14 + off), loc2 = getVal(row, 15 + off) || loc1, map2 = getVal(row, 16 + off) || map1;
+    const fotoCover = getVal(row, 17 + off), fotoBride = getVal(row, 18 + off), fotoGroom = getVal(row, 19 + off);
+    const fotoGalRaw = getVal(row, 20 + off), bank1 = getVal(row, 21 + off), bank2 = getVal(row, 22 + off);
+    const giftAddr = getVal(row, 23 + off), story1 = getVal(row, 24 + off), story2 = getVal(row, 25 + off), story3 = getVal(row, 26 + off);
+    const musikRaw = getVal(row, 27 + off);
 
     if (coverTitle) { document.title = `The Wedding Of ${coverTitle}`; document.getElementById("coverTitle").textContent = coverTitle; document.getElementById("heroTitle").textContent = coverTitle; }
     if (fotoCover) {
       const coverUrl = driveToImg(fotoCover, "foto-cover.jpg");
       document.getElementById("coverBox").style.backgroundImage = `linear-gradient(to top, rgba(24, 20, 18, 0.90) 24%, rgba(24, 20, 18, 0.18) 68%), url("${coverUrl}")`;
-      document.getElementById("heroImg").src = coverUrl;
+      const heroImgEl = document.getElementById("heroImg");
+      heroImgEl.src = coverUrl;
+      attachDriveFallback(heroImgEl, fotoCover, "foto-cover.jpg");
     }
     if (brideName) document.getElementById("brideName").textContent = brideName;
     if (brideParents) document.getElementById("brideParents").textContent = formatParents(brideParents, "Putri");
-    if (fotoBride) document.getElementById("brideImg").src = driveToImg(fotoBride, "lisa.jpg");
+    if (fotoBride) {
+      const brideImgEl = document.getElementById("brideImg");
+      brideImgEl.src = driveToImg(fotoBride, "lisa.jpg");
+      attachDriveFallback(brideImgEl, fotoBride, "lisa.jpg");
+    }
     if (groomName) document.getElementById("groomName").textContent = groomName;
     if (groomParents) document.getElementById("groomParents").textContent = formatParents(groomParents, "Putra");
-    if (fotoGroom) document.getElementById("groomImg").src = driveToImg(fotoGroom, "jungkook.jpg");
+    if (fotoGroom) {
+      const groomImgEl = document.getElementById("groomImg");
+      groomImgEl.src = driveToImg(fotoGroom, "jungkook.jpg");
+      attachDriveFallback(groomImgEl, fotoGroom, "jungkook.jpg");
+    }
 
     const looksLikeMusic = (val) => {
       if (!val) return true;
@@ -1076,15 +1115,19 @@ async function loadSpreadsheetData() {
     if (parsedTarget) { targetMs = parsedTarget; tick(); }
 
     if (fotoGalRaw) {
-      const urls = fotoGalRaw.split(",").map((u) => u.trim()).filter(Boolean).slice(0, 5);
-      if (urls.length) {
-        const imgs = urls.map((u, i) => driveToImg(u, `foto-${i + 1}.jpg`));
-        document.getElementById("stripTrack").innerHTML = [...imgs, ...imgs].map((src, i) => `<img src="${src}" alt="Strip ${(i % imgs.length) + 1}" />`).join("");
+      const rawUrls = fotoGalRaw.split(",").map((u) => u.trim()).filter(Boolean).slice(0, 5);
+      if (rawUrls.length) {
+        const imgs = rawUrls.map((u, i) => driveToImg(u, `foto-${i + 1}.jpg`));
+        const stripTrack = document.getElementById("stripTrack");
+        stripTrack.innerHTML = [...imgs, ...imgs].map((src, i) => `<img src="${src}" alt="Strip ${(i % imgs.length) + 1}" />`).join("");
+        stripTrack.querySelectorAll("img").forEach((imgEl, i) => attachDriveFallback(imgEl, rawUrls[i % rawUrls.length], `foto-${(i % rawUrls.length) + 1}.jpg`));
+
         const galleryGrid = document.getElementById("galleryGrid");
         galleryGrid.innerHTML = imgs.map((src, i) => `<img class="${i === 0 ? "full slide-up" : (i % 2 === 1 ? "slide-left" : "slide-right")}" src="${src}" alt="Galeri ${i + 1}" />`).join("");
-        galleryGrid.querySelectorAll(".slide-left, .slide-right, .slide-up").forEach((el, idx) => {
-          el.style.transitionDelay = `${idx * 150}ms`;
-          if (window._slideObs) window._slideObs.observe(el); else el.classList.add("in");
+        galleryGrid.querySelectorAll("img").forEach((imgEl, idx) => {
+          attachDriveFallback(imgEl, rawUrls[idx], `foto-${idx + 1}.jpg`);
+          imgEl.style.transitionDelay = `${idx * 150}ms`;
+          if (window._slideObs) window._slideObs.observe(imgEl); else imgEl.classList.add("in");
         });
       }
     }
@@ -1093,8 +1136,8 @@ async function loadSpreadsheetData() {
       const val = String(raw || "").trim();
       if (!val) return "jalaring-tresna.mp3";
       if (/^https?:\/\//i.test(val)) {
-        const m = val.match(/[-\w]{25,}/);
-        return (val.includes("drive.google.com") && m) ? `https://drive.google.com/uc?export=download&id=${m[0]}` : val;
+        const m = val.match(/\/d\/([-\w]{25,})/) || val.match(/[?&]id=([-\w]{25,})/) || val.match(/[-\w]{25,}/);
+        return (val.includes("drive.google.com") && m) ? `https://drive.google.com/uc?export=download&id=${m[1] || m[0]}` : val;
       }
       if (/\.(mp3|wav|m4a|ogg|aac)$/i.test(val)) return val;
       const slug = val.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
