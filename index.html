@@ -12,7 +12,7 @@
    DETAIL WARNA / TEMA (Cream, Abu, dan Coklat)
    1. Cream (Default) : Nuansa krem/sand hangat lembut dengan latar #E5D2BC dan #DEC8AF, kartu krem muda/gading #F7EFE4, teks utama cokelat tua #362415, teks pendukung cokelat sedang #6E5844, aksen #8C5828.
    2. Abu             : Nuansa abu-abu muda hangat/stone lembut dengan latar #C9C6C1 dan #D6D3CE, kartu abu muda/gading lembut #EAE8E4, teks utama gelap keabu-abuan #242321, teks pendukung abu-abu sedang #5A5752, aksen #5B5852.
-   3. Coklat          : Nuansa cokelat kayu hangat dengan latar #6E472B dan #7D5233 (bingkai #593820), kartu kayu cerah #946643, teks utama putih gading hangat #FFF7EC, teks pendukung krem keemasan #EAD4B9, aksen kayu madu #E2B07E dengan tinta #3A2210.
+   3. Coklat (Coklat Tua): Nuansa cokelat tua pekat & espresso hangat dengan latar #3B2416 dan #4A2E1D (bingkai #29180E), kartu cokelat tua sedang #5C3A24, teks utama putih gading hangat #FFF6EA, teks pendukung cokelat susu muda #E3C7A8, aksen karamel keemasan #E0A96D dengan tinta #26150A.
 ========================================================= */
 :root,
 body[data-theme="cream"] {
@@ -40,15 +40,15 @@ body[data-theme="abu"] {
 }
 
 body[data-theme="coklat"] {
-  --bg: #6E472B;
-  --paper: #7D5233;
-  --card: #946643;
-  --ink: #FFF7EC;
-  --muted: #EAD4B9;
-  --line: rgba(255, 247, 236, 0.18);
-  --accent: #E2B07E;
-  --accent-ink: #3A2210;
-  --page-bg: #593820;
+  --bg: #3B2416;
+  --paper: #4A2E1D;
+  --card: #5C3A24;
+  --ink: #FFF6EA;
+  --muted: #E3C7A8;
+  --line: rgba(255, 246, 234, 0.18);
+  --accent: #E0A96D;
+  --accent-ink: #26150A;
+  --page-bg: #29180E;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -74,18 +74,18 @@ body {
 .serif { font-family: "Cormorant Garamond", serif; }
 .muted { color: var(--muted); font-size: 13px; line-height: 1.55; }
 
-/* Preloader */
+/* Preloader (latar & warna teks menyesuaikan tema aktif) */
 .preloader {
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: var(--bg);
+  background-color: var(--bg);
   color: var(--ink);
   display: grid;
   place-items: center;
   font-size: 20px;
   letter-spacing: 8px;
-  transition: opacity 0.45s ease, background 0.45s ease, color 0.45s ease;
+  transition: opacity 0.45s ease, background-color 0.45s ease, color 0.45s ease;
 }
 .preloader.hide { opacity: 0; pointer-events: none; }
 
@@ -236,7 +236,7 @@ section { padding: 34px 20px; }
   display: flex;
   gap: 6px;
   width: max-content;
-  animation: strip-right-loop 9s linear infinite;
+  animation: strip-right-loop 13s linear infinite;
   will-change: transform;
 }
 .strip-track img {
@@ -640,7 +640,14 @@ const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tq
 
 // Preloader (ditahan sampai data spreadsheet siap, maksimal 2.5 detik agar tidak macet)
 const preloader = document.getElementById("preloader");
+const syncPreloaderTheme = () => {
+  if (!preloader) return;
+  const styles = getComputedStyle(document.body);
+  preloader.style.backgroundColor = styles.getPropertyValue("--bg").trim() || "";
+  preloader.style.color = styles.getPropertyValue("--ink").trim() || "";
+};
 const hidePreloader = () => {
+  syncPreloaderTheme();
   if (preloader) preloader.classList.add("hide");
 };
 setTimeout(hidePreloader, 2500);
@@ -898,15 +905,15 @@ const THEME_PALETTES = {
     "--page-bg": "#D6D3CE"
   },
   coklat: {
-    "--bg": "#6E472B",
-    "--paper": "#7D5233",
-    "--card": "#946643",
-    "--ink": "#FFF7EC",
-    "--muted": "#EAD4B9",
-    "--line": "rgba(255, 247, 236, 0.18)",
-    "--accent": "#E2B07E",
-    "--accent-ink": "#3A2210",
-    "--page-bg": "#593820"
+    "--bg": "#3B2416",
+    "--paper": "#4A2E1D",
+    "--card": "#5C3A24",
+    "--ink": "#FFF6EA",
+    "--muted": "#E3C7A8",
+    "--line": "rgba(255, 246, 234, 0.18)",
+    "--accent": "#E0A96D",
+    "--accent-ink": "#26150A",
+    "--page-bg": "#29180E"
   }
 };
 
@@ -931,7 +938,7 @@ const applyTheme = (temaText) => {
   document.body.style.background = palette["--page-bg"];
   const pre = document.getElementById("preloader");
   if (pre) {
-    pre.style.background = palette["--bg"];
+    pre.style.backgroundColor = palette["--bg"];
     pre.style.color = palette["--ink"];
   }
 };
