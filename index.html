@@ -60,7 +60,6 @@ body {
   display: flex;
   justify-content: center;
   padding-bottom: 72px;
-  transition: background 0.4s ease, color 0.4s ease;
 }
 
 .frame {
@@ -85,7 +84,7 @@ body {
   place-items: center;
   font-size: 20px;
   letter-spacing: 8px;
-  transition: opacity 0.45s ease, background-color 0.45s ease, color 0.45s ease;
+  transition: opacity 0.45s ease;
 }
 .preloader.hide { opacity: 0; pointer-events: none; }
 
@@ -453,7 +452,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.85; 
 }
 </style>
 </head>
-<body data-theme="cream">
+<body data-theme="abu">
 <div class="preloader" id="preloader">♥ ♥ ♥</div>
 <audio id="bgMusic" src="jalaring-tresna.mp3" preload="metadata" loop></audio>
 
@@ -944,19 +943,13 @@ const applyTheme = (temaText) => {
   }
 };
 
-const themeCacheKey = "wedding_theme_" + (weddingSlug || "default").toLowerCase();
-let cachedTheme = "";
-try {
-  cachedTheme = (localStorage.getItem(themeCacheKey) || localStorage.getItem("wedding_theme_last") || "").trim();
-} catch (_) {}
-
 const inferredUrlTheme =
   themeParam ||
   ((weddingSlug.toLowerCase().includes("abu") || rawSearch.toLowerCase().includes("abu")) ? "abu" : "") ||
   ((weddingSlug.toLowerCase().includes("coklat") || weddingSlug.toLowerCase().includes("cokelat")) ? "coklat" : "") ||
   (weddingSlug.toLowerCase().includes("cream") ? "cream" : "");
 
-applyTheme(inferredUrlTheme || cachedTheme || document.body.getAttribute("data-theme") || "cream");
+applyTheme(inferredUrlTheme || document.body.getAttribute("data-theme") || "abu");
 syncPreloaderTheme();
 
 // Helper: ekstrak nomor rekening untuk tombol salin
@@ -994,8 +987,16 @@ async function loadSpreadsheetData() {
       return colWeddingSlug === target || (autoSlug && autoSlug === target);
     }) || rows[0];
 
-    // Prioritaskan kolom AD (index 29 "Warna"), lalu fallback ke kolom E (index 4 "Tema")
-    const tema = getVal(row, 29) || getVal(row, 4);
+    // Cari kolom bertema/warna secara dinamis dari header jika tersedia, lalu fallback ke kolom AD (29) dan E (4)
+    const cols = (json.table && json.table.cols) || [];
+    let dynThemeIdx = -1;
+    cols.forEach((c, i) => {
+      const lbl = String((c && (c.label || c.id)) || "").toLowerCase();
+      if (dynThemeIdx === -1 && (lbl.includes("tema") || lbl.includes("warna") || lbl.includes("theme"))) {
+        dynThemeIdx = i;
+      }
+    });
+    const tema = (dynThemeIdx > -1 ? getVal(row, dynThemeIdx) : "") || getVal(row, 29) || getVal(row, 4);
     const coverTitle = getVal(row, 5);        // F: Nama Tampilan di cover
     const brideName = getVal(row, 6);         // G: Nama lengkap mempelai wanita
     const brideParents = getVal(row, 7);      // H: Nama Orang tua Mempelai Wanita
@@ -1020,13 +1021,8 @@ async function loadSpreadsheetData() {
     const story3 = getVal(row, 26);           // AA: Love Story 3 (Komitmen)
     const musikRaw = getVal(row, 27);         // AB: Musik Latar Belakang
 
-    // Terapkan tema & simpan cache agar pembukaan berikutnya langsung sesuai tema
+    // Terapkan tema langsung sesuai data spreadsheet
     applyTheme(tema);
-    try {
-      const activeTheme = document.body.getAttribute("data-theme") || "cream";
-      localStorage.setItem(themeCacheKey, activeTheme);
-      localStorage.setItem("wedding_theme_last", activeTheme);
-    } catch (_) {}
 
     // Judul & Cover
     if (coverTitle) {
