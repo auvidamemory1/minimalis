@@ -439,13 +439,13 @@ section { padding: 34px 20px; }
 @keyframes strip-right-loop { 0% { transform: translateX(-50%); } 100% { transform: translateX(0%); } }
 .strip:hover .strip-track { animation-play-state: paused; }
 
-/* Couple + Hiasan Bingkai 1001343795.png */
+/* Couple + Hiasan Bingkai 1001343795.jpg (bunga tengah pas di bingkai) */
 .greet { text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 22px; line-height: 1.6; }
 .person { text-align: center; margin-bottom: 28px; }
 .couple-frame {
   position: relative;
-  width: 268px;
-  height: 306px;
+  width: 274px;
+  height: 314px;
   margin: 0 auto 14px;
   display: grid;
   place-items: center;
@@ -462,29 +462,30 @@ section { padding: 34px 20px; }
   box-shadow: 0 12px 26px var(--accent-soft);
   position: relative;
   z-index: 2;
-  margin-bottom: 28px;
+  margin-bottom: 30px;
 }
 .floral-bottom-wrap {
   position: absolute;
-  bottom: -6px;
+  bottom: -2px;
   left: 50%;
   transform: translateX(-50%);
-  width: 264px;
-  height: 112px;
+  width: 272px;
+  height: 118px;
   z-index: 4;
   pointer-events: none;
-  border-radius: 0 0 48% 48% / 0 0 100% 100%;
+  border-radius: 0 0 52% 52% / 0 0 100% 100%;
   overflow: hidden;
   filter: drop-shadow(0 6px 12px var(--accent-soft));
 }
 .floral-bottom {
   width: 100%;
-  height: 100%;
+  height: 126%;
   object-fit: cover;
-  object-position: center 88%;
+  object-position: center 76%;
+  transform: translateY(-10%);
   display: block;
   mix-blend-mode: multiply;
-  filter: var(--floral-filter) contrast(1.18);
+  filter: var(--floral-filter) contrast(1.22);
   transition: filter 0.45s ease;
 }
 @keyframes float-slow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
@@ -657,7 +658,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.85; 
       <div class="couple-frame">
         <img class="portrait" id="brideImg" src="lisa.jpg" alt="Mempelai Wanita" />
         <div class="floral-bottom-wrap" aria-hidden="true">
-          <img class="floral-bottom" src="1001343795.png" alt="" />
+          <img class="floral-bottom" src="1001343795.jpg" alt="" />
         </div>
       </div>
       <h3 class="serif" id="brideName">Lalisa</h3>
@@ -668,7 +669,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.85; 
       <div class="couple-frame">
         <img class="portrait" id="groomImg" src="jungkook.jpg" alt="Mempelai Pria" />
         <div class="floral-bottom-wrap" aria-hidden="true">
-          <img class="floral-bottom" src="1001343795.png" alt="" />
+          <img class="floral-bottom" src="1001343795.jpg" alt="" />
         </div>
       </div>
       <h3 class="serif" id="groomName">Jeon Jungkook</h3>
@@ -961,7 +962,7 @@ const driveToImg = (url, fallback) => {
   const raw = String(url || "").trim();
   if (!raw) return fallback;
   const id = extractDriveId(raw);
-  if (id) return `https://drive.google.com/thumbnail?id=${id}&sz=w1200`;
+  if (id) return `https://drive.google.com/thumbnail?id=${id}&sz=w1600`;
   return raw;
 };
 const attachDriveFallback = (imgEl, rawUrl, fallback) => {
@@ -972,8 +973,9 @@ const attachDriveFallback = (imgEl, rawUrl, fallback) => {
   }
   let step = 0;
   const fallbacks = [
-    `https://lh3.googleusercontent.com/d/${id}=w1200`,
     `https://drive.google.com/uc?export=view&id=${id}`,
+    `https://lh3.googleusercontent.com/d/${id}=w1600`,
+    `https://drive.google.com/uc?export=download&id=${id}`,
     fallback
   ];
   imgEl.onerror = () => {
@@ -1131,22 +1133,28 @@ async function loadSpreadsheetData() {
     const parsedTarget = parseIndoDate(weddingDate || akad.date, akad.time);
     if (parsedTarget) { targetMs = parsedTarget; tick(); }
 
-    if (fotoGalRaw) {
-      const rawUrls = fotoGalRaw.split(",").map((u) => u.trim()).filter(Boolean).slice(0, 5);
-      if (rawUrls.length) {
-        const imgs = rawUrls.map((u, i) => driveToImg(u, `foto-${i + 1}.jpg`));
-        const stripTrack = document.getElementById("stripTrack");
-        stripTrack.innerHTML = [...imgs, ...imgs].map((src, i) => `<img src="${src}" alt="Strip ${(i % imgs.length) + 1}" />`).join("");
-        stripTrack.querySelectorAll("img").forEach((imgEl, i) => attachDriveFallback(imgEl, rawUrls[i % rawUrls.length], `foto-${(i % rawUrls.length) + 1}.jpg`));
+    const galleryPool = [fotoGalRaw, fotoCover, fotoBride, fotoGroom]
+      .join(",")
+      .split(",")
+      .map((u) => u.trim())
+      .filter(Boolean);
+    const rawUrls = (fotoGalRaw ? fotoGalRaw.split(",").map((u) => u.trim()).filter(Boolean) : galleryPool).slice(0, 5);
+    while (rawUrls.length < 5 && galleryPool.length) {
+      rawUrls.push(galleryPool[rawUrls.length % galleryPool.length]);
+    }
+    if (rawUrls.length) {
+      const imgs = rawUrls.map((u, i) => driveToImg(u, `foto-${i + 1}.jpg`));
+      const stripTrack = document.getElementById("stripTrack");
+      stripTrack.innerHTML = [...imgs, ...imgs].map((src, i) => `<img src="${src}" alt="Strip ${(i % imgs.length) + 1}" />`).join("");
+      stripTrack.querySelectorAll("img").forEach((imgEl, i) => attachDriveFallback(imgEl, rawUrls[i % rawUrls.length], `foto-${(i % rawUrls.length) + 1}.jpg`));
 
-        const galleryGrid = document.getElementById("galleryGrid");
-        galleryGrid.innerHTML = imgs.map((src, i) => `<img class="${i === 0 ? "full slide-up" : (i % 2 === 1 ? "slide-left" : "slide-right")}" src="${src}" alt="Galeri ${i + 1}" />`).join("");
-        galleryGrid.querySelectorAll("img").forEach((imgEl, idx) => {
-          attachDriveFallback(imgEl, rawUrls[idx], `foto-${idx + 1}.jpg`);
-          imgEl.style.transitionDelay = `${idx * 150}ms`;
-          if (window._slideObs) window._slideObs.observe(imgEl); else imgEl.classList.add("in");
-        });
-      }
+      const galleryGrid = document.getElementById("galleryGrid");
+      galleryGrid.innerHTML = imgs.map((src, i) => `<img class="${i === 0 ? "full slide-up" : (i % 2 === 1 ? "slide-left" : "slide-right")}" src="${src}" alt="Galeri ${i + 1}" />`).join("");
+      galleryGrid.querySelectorAll("img").forEach((imgEl, idx) => {
+        attachDriveFallback(imgEl, rawUrls[idx], `foto-${idx + 1}.jpg`);
+        imgEl.style.transitionDelay = `${idx * 150}ms`;
+        if (window._slideObs) window._slideObs.observe(imgEl); else imgEl.classList.add("in");
+      });
     }
 
     const resolveMusicSrc = (raw) => {
