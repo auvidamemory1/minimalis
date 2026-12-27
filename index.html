@@ -657,6 +657,7 @@ const rawSearch = (location.search || "").replace(/^\?/, "");
 const params = new URLSearchParams(rawSearch);
 let weddingSlug = (params.get("wedding") || "").trim();
 let guestParam = (params.get("to") || "").trim();
+const themeParam = (params.get("theme") || params.get("warna") || "").trim();
 
 if (weddingSlug.includes("=") && !guestParam) {
   const parts = weddingSlug.split("=");
@@ -943,7 +944,20 @@ const applyTheme = (temaText) => {
   }
 };
 
-applyTheme(document.body.getAttribute("data-theme") || "cream");
+const themeCacheKey = "wedding_theme_" + (weddingSlug || "default").toLowerCase();
+let cachedTheme = "";
+try {
+  cachedTheme = (localStorage.getItem(themeCacheKey) || localStorage.getItem("wedding_theme_last") || "").trim();
+} catch (_) {}
+
+const inferredUrlTheme =
+  themeParam ||
+  ((weddingSlug.toLowerCase().includes("abu") || rawSearch.toLowerCase().includes("abu")) ? "abu" : "") ||
+  ((weddingSlug.toLowerCase().includes("coklat") || weddingSlug.toLowerCase().includes("cokelat")) ? "coklat" : "") ||
+  (weddingSlug.toLowerCase().includes("cream") ? "cream" : "");
+
+applyTheme(inferredUrlTheme || cachedTheme || document.body.getAttribute("data-theme") || "cream");
+syncPreloaderTheme();
 
 // Helper: ekstrak nomor rekening untuk tombol salin
 const extractAccountNo = (bankStr) => {
@@ -1006,8 +1020,13 @@ async function loadSpreadsheetData() {
     const story3 = getVal(row, 26);           // AA: Love Story 3 (Komitmen)
     const musikRaw = getVal(row, 27);         // AB: Musik Latar Belakang
 
-    // Terapkan tema
+    // Terapkan tema & simpan cache agar pembukaan berikutnya langsung sesuai tema
     applyTheme(tema);
+    try {
+      const activeTheme = document.body.getAttribute("data-theme") || "cream";
+      localStorage.setItem(themeCacheKey, activeTheme);
+      localStorage.setItem("wedding_theme_last", activeTheme);
+    } catch (_) {}
 
     // Judul & Cover
     if (coverTitle) {
