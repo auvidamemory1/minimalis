@@ -16,17 +16,18 @@
 ========================================================= */
 :root,
 body[data-theme="cream"] {
-  --bg: #E5D2BC;
-  --paper: #DEC8AF;
-  --card: #EFE1CE;
-  --ink: #3B2818;
-  --muted: #6C5540;
-  --line: rgba(59, 40, 24, 0.13);
-  --accent: #8A5A2B;
-  --accent-ink: #FBF4EA;
-  --page-bg: #DFC9AF;
+  --bg: #FFFFFF;
+  --paper: #FFFFFF;
+  --card: #F8F8F8;
+  --ink: #222222;
+  --muted: #555555;
+  --line: rgba(34, 34, 34, 0.12);
+  --accent: #222222;
+  --accent-ink: #FFFFFF;
+  --page-bg: #FFFFFF;
 }
 
+:root[data-theme="abu"],
 body[data-theme="abu"] {
   --bg: #C8C5C0;
   --paper: #D3D0CB;
@@ -452,7 +453,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.85; 
 }
 </style>
 </head>
-<body data-theme="cream">
+<body data-theme="putih">
 <div class="preloader" id="preloader">♥ ♥ ♥</div>
 <audio id="bgMusic" src="jalaring-tresna.mp3" preload="metadata" loop></audio>
 
@@ -642,14 +643,14 @@ const preloader = document.getElementById("preloader");
 const syncPreloaderTheme = () => {
   if (!preloader) return;
   const styles = getComputedStyle(document.body);
-  preloader.style.backgroundColor = styles.getPropertyValue("--bg").trim() || "";
-  preloader.style.color = styles.getPropertyValue("--ink").trim() || "";
+  preloader.style.backgroundColor = "#FFFFFF";
+  preloader.style.color = styles.getPropertyValue("--ink").trim() || "#222222";
 };
 const hidePreloader = () => {
   syncPreloaderTheme();
   if (preloader) preloader.classList.add("hide");
 };
-setTimeout(hidePreloader, 2500);
+setTimeout(hidePreloader, 4000);
 
 // Parsing URL params (?wedding=slug&to=Nama, ?wedding=slug=Nama, ?to=Nama, atau ?Nama+Tamu)
 const rawSearch = (location.search || "").replace(/^\?/, "");
@@ -881,6 +882,18 @@ const parseIndoDate = (dateStr, timeStr) => {
 };
 
 // Helper: terapkan tema warna (cream, abu, coklat) sesuai kolom E (Tema) dan deskripsi variabel di CSS
+const WHITE_PALETTE = {
+  "--bg": "#FFFFFF",
+  "--paper": "#FFFFFF",
+  "--card": "#F8F8F8",
+  "--ink": "#222222",
+  "--muted": "#555555",
+  "--line": "rgba(34, 34, 34, 0.12)",
+  "--accent": "#222222",
+  "--accent-ink": "#FFFFFF",
+  "--page-bg": "#FFFFFF"
+};
+
 const THEME_PALETTES = {
   cream: {
     "--bg": "#E5D2BC",
@@ -920,36 +933,51 @@ const THEME_PALETTES = {
 const applyTheme = (temaText) => {
   const raw = String(temaText || "").trim();
   const t = raw.toLowerCase();
-  let chosen = "cream";
+  let chosen = "putih";
   if (t.includes("abu") || t.includes("grey") || t.includes("gray")) {
     chosen = "abu";
-  } else if (t.includes("coklat") || t.includes("cokelat") || t.includes("brown")) {
+  } else if (t.includes("coklat") || t.includes("cokelat") || t.includes("brown") || t.includes("dark")) {
     chosen = "coklat";
-  } else if (t.includes("cream") || t.includes("krem") || !t) {
+  } else if (t.includes("cream") || t.includes("krem")) {
     chosen = "cream";
+  } else {
+    chosen = "putih";
   }
 
+  document.documentElement.setAttribute("data-theme", chosen);
   document.body.setAttribute("data-theme", chosen);
-  const palette = THEME_PALETTES[chosen] || THEME_PALETTES.cream;
+  const palette = chosen === "putih" ? WHITE_PALETTE : (THEME_PALETTES[chosen] || WHITE_PALETTE);
   Object.entries(palette).forEach(([prop, val]) => {
     document.body.style.setProperty(prop, val);
     document.documentElement.style.setProperty(prop, val);
   });
+  document.documentElement.style.background = palette["--page-bg"];
   document.body.style.background = palette["--page-bg"];
+  document.body.style.color = palette["--ink"];
+
+  const frameBox = document.querySelector(".frame");
+  if (frameBox) {
+    frameBox.style.backgroundColor = palette["--bg"];
+    frameBox.style.color = palette["--ink"];
+  }
+  document.querySelectorAll(".frame section, .frame header, .nav, .brand-footer").forEach((el) => {
+    el.style.backgroundColor = palette["--paper"];
+    el.style.color = palette["--ink"];
+  });
+  document.querySelectorAll(".event-box, .story-card, .wish, .gift, .guest-box, .quote, .cd > div").forEach((el) => {
+    el.style.backgroundColor = palette["--card"];
+    el.style.color = palette["--ink"];
+  });
   const pre = document.getElementById("preloader");
   if (pre) {
-    pre.style.backgroundColor = palette["--bg"];
+    pre.style.backgroundColor = "#FFFFFF";
     pre.style.color = palette["--ink"];
   }
+  try {
+    localStorage.setItem("wedding_active_theme", chosen);
+  } catch (_) {}
 };
 
-const inferredUrlTheme =
-  themeParam ||
-  ((weddingSlug.toLowerCase().includes("abu") || rawSearch.toLowerCase().includes("abu")) ? "abu" : "") ||
-  ((weddingSlug.toLowerCase().includes("coklat") || weddingSlug.toLowerCase().includes("cokelat") || weddingSlug.toLowerCase().includes("dark")) ? "coklat" : "") ||
-  (weddingSlug.toLowerCase().includes("cream") ? "cream" : "");
-
-applyTheme(inferredUrlTheme || document.body.getAttribute("data-theme") || "cream");
 syncPreloaderTheme();
 
 // Helper: ekstrak nomor rekening untuk tombol salin
@@ -962,15 +990,24 @@ const extractAccountNo = (bankStr) => {
 async function loadSpreadsheetData() {
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 2200);
+    const timer = setTimeout(() => controller.abort(), 3600);
     const res = await fetch(SHEET_URL, { signal: controller.signal });
     clearTimeout(timer);
     const text = await res.text();
-    const json = JSON.parse(text.substring(47).slice(0, -2));
+    const jsonStart = text.indexOf("{");
+    const jsonEnd = text.lastIndexOf("}");
+    if (jsonStart === -1 || jsonEnd === -1) return;
+    const json = JSON.parse(text.slice(jsonStart, jsonEnd + 1));
     const rows = (json.table && json.table.rows) || [];
     if (!rows.length) return;
 
-    const getVal = (row, idx) => (row.c && row.c[idx] && row.c[idx].v != null) ? String(row.c[idx].v).trim() : "";
+    const getVal = (row, idx) => {
+      if (!row || !Array.isArray(row.c) || !row.c[idx]) return "";
+      const cell = row.c[idx];
+      if (cell.v != null) return String(cell.v).trim();
+      if (cell.f != null) return String(cell.f).trim();
+      return "";
+    };
 
     // Buat slug otomatis dari judul/pasangan jika kolom AE (index 30) kosong
     const makeSlug = (s) => String(s || "")
@@ -978,25 +1015,37 @@ async function loadSpreadsheetData() {
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "");
 
-    // Cari baris berdasarkan slug ?wedding=... (kolom AE = index 30 "Wedding", atau slug otomatis dari kolom F), jika tidak ketemu pakai baris pertama
+    // Cari baris berdasarkan slug ?wedding=... di kolom slug/judul/sel baris, jika tidak ada pakai baris pertama
     let row = rows.find((r) => {
       if (!weddingSlug) return false;
       const target = weddingSlug.toLowerCase();
       const colWeddingSlug = getVal(r, 30).toLowerCase();
       const autoSlug = makeSlug(getVal(r, 5));
-      return colWeddingSlug === target || (autoSlug && autoSlug === target);
+      if (colWeddingSlug === target || (autoSlug && autoSlug === target)) return true;
+      if (Array.isArray(r.c)) {
+        return r.c.some((_, idx) => {
+          const val = getVal(r, idx).toLowerCase();
+          return val === target || makeSlug(val) === target;
+        });
+      }
+      return false;
     }) || rows[0];
 
-    // Ambil tema dari spreadsheet (kolom header tema/warna, kolom AD/29, kolom E/4, atau nilai tema yang cocok di baris tersebut)
+    // Ambil tema dari spreadsheet (semua kolom header tema/warna, kolom AD/29, kolom E/4, atau nilai tema yang cocok di baris tersebut)
     const cols = (json.table && json.table.cols) || [];
-    let dynThemeIdx = -1;
-    cols.forEach((c, i) => {
+    let tema = "";
+    for (let i = 0; i < cols.length; i++) {
+      const c = cols[i];
       const lbl = String((c && (c.label || c.id)) || "").toLowerCase();
-      if (dynThemeIdx === -1 && (lbl.includes("tema") || lbl.includes("warna") || lbl.includes("theme"))) {
-        dynThemeIdx = i;
+      if (lbl.includes("tema") || lbl.includes("warna") || lbl.includes("theme")) {
+        const candidate = getVal(row, i);
+        if (candidate) {
+          tema = candidate;
+          break;
+        }
       }
-    });
-    let tema = (dynThemeIdx > -1 ? getVal(row, dynThemeIdx) : "") || getVal(row, 29) || getVal(row, 4);
+    }
+    if (!tema) tema = getVal(row, 29) || getVal(row, 4);
     if (!tema && row && Array.isArray(row.c)) {
       for (let i = 0; i < row.c.length; i++) {
         const v = getVal(row, i).toLowerCase();
@@ -1030,8 +1079,9 @@ async function loadSpreadsheetData() {
     const story3 = getVal(row, 26);           // AA: Love Story 3 (Komitmen)
     const musikRaw = getVal(row, 27);         // AB: Musik Latar Belakang
 
-    // Terapkan tema langsung sesuai data spreadsheet
-    applyTheme(tema);
+    // Terapkan tema langsung sesuai data spreadsheet sebelum preloader ditutup
+    applyTheme(tema || "putih");
+    syncPreloaderTheme();
 
     // Judul & Cover
     if (coverTitle) {
