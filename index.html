@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>The Wedding Of Jungkook &amp; Lisa</title>
+<link rel="canonical" id="inviteCanonical" href="https://tinyurl.com/auvida-memory-minimalis" />
 <script>
 (function () {
   const PAGE_BG = {
@@ -41,12 +42,16 @@
   };
   const qp = new URLSearchParams(location.search || "");
   let t = matchTheme(qp.get("theme") || qp.get("warna") || "");
+  const hasExplicitTheme = Boolean(t);
   if (!t) {
     try { t = matchTheme(localStorage.getItem("wedding_active_theme") || ""); } catch (_) {}
   }
   if (!t) t = "cream";
   window.__INITIAL_THEME__ = t;
+  window.__HAS_EXPLICIT_THEME__ = hasExplicitTheme;
+  window.__THEME_PAGE_BG__ = PAGE_BG;
   document.documentElement.setAttribute("data-theme", t);
+  document.documentElement.style.setProperty("--page-bg", PAGE_BG[t] || PAGE_BG.cream);
   document.documentElement.style.backgroundColor = PAGE_BG[t] || PAGE_BG.cream;
 })();
 </script>
@@ -276,11 +281,11 @@ body {
 /* Preloader */
 .preloader {
   position: fixed; inset: 0; z-index: 95;
-  background-color: var(--bg); background-image: var(--pattern), var(--frame-bg);
+  background-color: var(--page-bg); background-image: var(--pattern), var(--frame-bg);
   background-size: var(--pattern-size), cover; color: var(--accent);
   display: flex; align-items: center; justify-content: center;
   font-size: 22px; letter-spacing: 8px; opacity: 1; visibility: visible;
-  transition: opacity 0.6s ease, visibility 0.6s ease;
+  transition: background-color 0.35s ease, opacity 0.6s ease, visibility 0.6s ease;
 }
 .preloader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
 
@@ -593,9 +598,10 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.85; 
 </nav>
 
 <script>
-const SHEET_ID = "1KZEOqr7rcNAl3LpRog-R5wDFXgpW9_NAMOMxF6vioec";
+const SHEET_ID = "18VCv-Ubs_cY7VF7uHmM40zSbdrFl5opNjG5KVkkcdbQ";
 const SHEET_GID = "0";
 const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}&_=${Date.now()}`;
+const INVITE_BASE_URL = "https://tinyurl.com/auvida-memory-minimalis";
 
 const THEME_INDEX = {
   slate: { aliases: ["slate", "slateblue", "birukeabu"], shape: "shape-leaf", pageBg: "#dce5ee" },
@@ -642,9 +648,13 @@ const applyTheme = (temaText) => {
   const key = resolveThemeKey(temaText) || window.__INITIAL_THEME__ || "cream";
   const cfg = THEME_INDEX[key] || THEME_INDEX.cream;
   document.documentElement.setAttribute("data-theme", key);
+  document.documentElement.style.setProperty("--page-bg", cfg.pageBg);
   document.documentElement.style.backgroundColor = cfg.pageBg;
   document.body.setAttribute("data-theme", key);
+  document.body.style.setProperty("--page-bg", cfg.pageBg);
   document.body.style.backgroundColor = cfg.pageBg;
+  const coverLayer = document.getElementById("cover");
+  if (coverLayer) coverLayer.style.backgroundColor = cfg.pageBg;
   buildPetals(cfg.shape);
   try { localStorage.setItem("wedding_active_theme", key); } catch (_) {}
 };
@@ -824,13 +834,13 @@ async function loadSpreadsheetData() {
     let row = rows.find((r) => {
       if (!weddingSlug) return false;
       const target = weddingSlug.toLowerCase();
-      if (getVal(r, 30).toLowerCase() === target || makeSlug(getVal(r, 6)) === target || makeSlug(getVal(r, 5)) === target) return true;
+      if (getVal(r, 29).toLowerCase() === target || makeSlug(getVal(r, 7)) === target) return true;
       return Array.isArray(r.c) && r.c.some((_, idx) => { const val = getVal(r, idx).toLowerCase(); return val === target || makeSlug(val) === target; });
     });
     if (!row && !weddingSlug) {
       row = rows.find((r) => {
-        const title = (getVal(r, 6) || getVal(r, 5)).toLowerCase();
-        const groom = (getVal(r, 9) || getVal(r, 8)).toLowerCase();
+        const title = getVal(r, 7).toLowerCase();
+        const groom = getVal(r, 10).toLowerCase();
         return title.includes("jungkook") || groom.includes("jungkook");
       }) || rows[0];
     }
@@ -845,29 +855,46 @@ async function loadSpreadsheetData() {
       return "";
     };
 
-    const isShifted = Boolean(getVal(row, 6) && (getVal(row, 6).toLowerCase().includes(" dan ") || getVal(row, 7)) && !(getVal(row, 5) || "").toLowerCase().includes(" dan "));
-    const off = isShifted ? 1 : 0;
-
-    let tema = findColByLabel(["warna", "tema", "theme"]) || (isShifted ? getVal(row, 5) : (getVal(row, 29) || getVal(row, 4)));
+    // Mapping sesuai kolom spreadsheet baru (A=0 ... AD=29)
+    let tema = findColByLabel(["warna", "theme"]) || getVal(row, 5);
     if (!resolveThemeKey(tema) && Array.isArray(row.c)) {
       for (let i = 0; i < row.c.length; i++) { const candidate = getVal(row, i); if (resolveThemeKey(candidate)) { tema = candidate; break; } }
     }
-    if (!themeParam) applyTheme(tema || window.__INITIAL_THEME__ || "cream");
+    if (!themeParam) {
+      const resolvedSheetTheme = resolveThemeKey(tema);
+      if (resolvedSheetTheme) {
+        applyTheme(resolvedSheetTheme);
+      } else if (!window.__HAS_EXPLICIT_THEME__) {
+        applyTheme(window.__INITIAL_THEME__ || "cream");
+      }
+    }
 
-    const fotoCover = findColByLabel(["foto cover"]) || getVal(row, 18) || getVal(row, 17 + off);
-    const fotoBride = findColByLabel(["foto mempelai wanita", "foto wanita"]) || getVal(row, 19) || getVal(row, 18 + off);
-    const fotoGroom = findColByLabel(["foto mempelai pria", "foto pria"]) || getVal(row, 20) || getVal(row, 19 + off);
-    const fotoGalRaw = findColByLabel(["foto galeri", "galeri"]) || getVal(row, 21) || getVal(row, 20 + off);
+    const musikRaw = findColByLabel(["musik"]) || getVal(row, 6);
+    const coverTitle = findColByLabel(["nama cover"]) || getVal(row, 7);
+    const brideName = findColByLabel(["nama lengkap mempelai wanita"]) || getVal(row, 8);
+    const brideParents = findColByLabel(["orang tua mempelai wanita"]) || getVal(row, 9);
+    const groomName = findColByLabel(["nama lengkap mempelai pria"]) || getVal(row, 10);
+    const groomParents = findColByLabel(["orang tua mempelai pria"]) || getVal(row, 11);
+    const weddingDate = findColByLabel(["tanggal pernikahan"]) || getVal(row, 12);
+    const akadRaw = findColByLabel(["detail akad"]) || getVal(row, 13);
+    const resepsiRaw = findColByLabel(["detail resepsi"]) || getVal(row, 14);
+    const loc1 = getVal(row, 15);
+    const map1 = getVal(row, 16);
+    const loc2 = getVal(row, 17) || loc1;
+    const map2 = getVal(row, 18) || map1;
+    const story1 = findColByLabel(["awal pertemuan"]) || getVal(row, 19);
+    const story2 = findColByLabel(["perjalanan bersama"]) || getVal(row, 20);
+    const story3 = findColByLabel(["komitmen"]) || getVal(row, 21);
+    const fotoCover = findColByLabel(["foto cover"]) || getVal(row, 22);
+    const fotoBride = findColByLabel(["foto mempelai wanita", "foto wanita"]) || getVal(row, 23);
+    const fotoGroom = findColByLabel(["foto mempelai pria", "foto pria"]) || getVal(row, 24);
+    const fotoGalRaw = findColByLabel(["foto galeri", "galeri"]) || getVal(row, 25);
+    const bank1 = getVal(row, 26);
+    const bank2 = getVal(row, 27);
+    const giftAddr = findColByLabel(["alamat kirim kado"]) || getVal(row, 28);
 
-    const coverTitle = getVal(row, 5 + off), brideName = getVal(row, 6 + off), brideParents = getVal(row, 7 + off);
-    const groomName = getVal(row, 8 + off), groomParents = getVal(row, 9 + off), weddingDate = getVal(row, 10 + off);
-    const akadRaw = getVal(row, 11 + off), resepsiRaw = getVal(row, 12 + off), loc1 = getVal(row, 13 + off);
-    const map1 = getVal(row, 14 + off), loc2 = getVal(row, 15 + off) || loc1, map2 = getVal(row, 17) || getVal(row, 16 + off) || map1;
-    const bank1 = getVal(row, 22) || getVal(row, 21 + off), bank2 = getVal(row, 23) || getVal(row, 22 + off);
-    const giftAddr = getVal(row, 24) || getVal(row, 23 + off), story1 = getVal(row, 25) || getVal(row, 24 + off);
-    const story2 = getVal(row, 26) || getVal(row, 25 + off), story3 = getVal(row, 27) || getVal(row, 26 + off);
-    const musikRaw = getVal(row, 28) || getVal(row, 27 + off);
-
+    const canonEl = document.getElementById("inviteCanonical");
+    if (canonEl) canonEl.href = INVITE_BASE_URL;
     if (coverTitle) {
       document.title = `The Wedding Of ${coverTitle.replace(/\s+(?:dan|&|and)\s+/i, " & ")}`;
       const titleHtml = formatCoupleTitleHtml(coverTitle);
@@ -941,10 +968,21 @@ async function loadSpreadsheetData() {
       bindCopyButtons();
     }
     if (giftAddr) document.getElementById("giftAddress").textContent = giftAddr;
+
+    const inviteSlugCol = getVal(row, 29);
+    const inviteSlug = inviteSlugCol || makeSlug(coverTitle || `${groomName}-${brideName}`) || "jungkook-lisa";
+    const buildInviteUrl = (guestName) => {
+      const sep = INVITE_BASE_URL.includes("?") ? "&" : "?";
+      const q = [`wedding=${encodeURIComponent(inviteSlug)}`];
+      if (guestName) q.push(`to=${encodeURIComponent(guestName)}`);
+      return `${INVITE_BASE_URL}${sep}${q.join("&")}`;
+    };
+    window.__INVITE_BASE_URL__ = INVITE_BASE_URL;
+    window.__INVITE_URL__ = buildInviteUrl(guestParam);
   } catch (err) {
     console.warn("Gagal memuat data spreadsheet, menggunakan data default.", err);
   } finally {
-    setTimeout(hidePreloader, 350);
+    requestAnimationFrame(() => setTimeout(hidePreloader, 120));
   }
 }
 loadSpreadsheetData();
