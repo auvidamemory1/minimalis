@@ -760,25 +760,67 @@ const bindCopyButtons = () => {
 bindCopyButtons();
 
 const escapeHtml = (str) => String(str || "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+
 const extractDriveId = (url) => {
   const raw = String(url || "").trim();
   if (!raw) return "";
-  const m = raw.match(/\/d\/([-\w]{25,})/) || raw.match(/[?&]id=([-\w]{25,})/) || raw.match(/^[-\w]{25,}$/);
+  const m =
+    raw.match(/\/file\/d\/([-\w]{10,})/) ||
+    raw.match(/\/d\/([-\w]{10,})/) ||
+    raw.match(/[?&]id=([-\w]{10,})/) ||
+    raw.match(/^([-\w]{20,})$/);
   return m ? (m[1] || m[0]) : "";
 };
-const driveToImg = (url, fallback) => {
-  const raw = String(url || "").trim();
-  if (!raw) return fallback;
+
+const getDriveCandidates = (rawUrl, fallback) => {
+  const raw = String(rawUrl || "").trim();
   const id = extractDriveId(raw);
-  return id ? `https://lh3.googleusercontent.com/d/${id}=w1200` : raw;
+  if (!id) return [raw || fallback].filter(Boolean);
+  return [
+    `https://drive.google.com/thumbnail?id=${id}&sz=w1200`,
+    `https://lh3.googleusercontent.com/d/${id}=w1200`,
+    `https://drive.google.com/uc?export=view&id=${id}`,
+    fallback
+  ].filter(Boolean);
 };
+
+const driveToImg = (url, fallback) => getDriveCandidates(url, fallback)[0] || fallback;
+
 const attachDriveFallback = (imgEl, rawUrl, fallback) => {
-  const id = extractDriveId(rawUrl);
-  if (!id) { imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = fallback; }; return; }
-  let step = 0;
-  const fallbacks = [`https://drive.google.com/thumbnail?id=${id}&sz=w1200`, `https://drive.google.com/uc?export=view&id=${id}`, fallback];
-  imgEl.onerror = () => { if (step < fallbacks.length) imgEl.src = fallbacks[step++]; else imgEl.onerror = null; };
+  const candidates = getDriveCandidates(rawUrl, fallback);
+  let idx = 0;
+  imgEl.src = candidates[0] || fallback;
+  imgEl.onerror = () => {
+    idx += 1;
+    if (idx < candidates.length) {
+      imgEl.src = candidates[idx];
+    } else {
+      imgEl.onerror = null;
+    }
+  };
 };
+
+const setCoverBgWithFallback = (rawUrl, fallback) => {
+  const coverBox = document.getElementById("coverBox");
+  if (!coverBox) return;
+  const overlay = "linear-gradient(to top, rgba(24, 20, 18, 0.90) 24%, rgba(24, 20, 18, 0.18) 68%)";
+  const candidates = getDriveCandidates(rawUrl, fallback);
+  const tryLoad = (i) => {
+    if (i >= candidates.length) {
+      coverBox.style.backgroundImage = `${overlay}, url("${fallback}")`;
+      return;
+    }
+    const probe = new Image();
+    probe.referrerPolicy = "no-referrer";
+    probe.onload = () => {
+      coverBox.style.backgroundImage = `${overlay}, url("${candidates[i]}")`;
+    };
+    probe.onerror = () => tryLoad(i + 1);
+    probe.src = candidates[i];
+  };
+  tryLoad(0);
+};
+
 const formatCoupleTitleHtml = (raw) => {
   const s = String(raw || "").trim();
   if (!s) return "Lisa<br>&amp;<br>Jungkook";
@@ -815,8 +857,8 @@ const extractAccountNo = (bankStr) => { const m = String(bankStr || "").match(/\
 async function loadSpreadsheetData() {
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3500);
-    const res = await fetch(SHEET_URL, { signal: controller.signal });
+    const timer = setTimeout(() => controller.abort(), 5000);
+    const res = await fetch(SHEET_URL, { signal: controller.signal, cache: "no-store" });
     clearTimeout(timer);
     const text = await res.text();
     const jsonStart = text.indexOf("{"), jsonEnd = text.lastIndexOf("}");
@@ -826,16 +868,19 @@ async function loadSpreadsheetData() {
     if (!rows.length) return;
 
     const getVal = (row, idx) => {
-      if (!row || !Array.isArray(row.c) || !row.c[idx]) return "";
-      const cell = row.c[idx];
+      if (!row || !row.c) return "";
+      const cell = Array.isArray(row.c) ? row.c[idx] : row.c[String(idx)];
+      if (!cell) return "";
       return cell.v != null ? String(cell.v).trim() : (cell.f != null ? String(cell.f).trim() : "");
     };
     const makeSlug = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
     let row = rows.find((r) => {
       if (!weddingSlug) return false;
       const target = weddingSlug.toLowerCase();
       if (getVal(r, 29).toLowerCase() === target || makeSlug(getVal(r, 7)) === target) return true;
-      return Array.isArray(r.c) && r.c.some((_, idx) => { const val = getVal(r, idx).toLowerCase(); return val === target || makeSlug(val) === target; });
+      const cells = Array.isArray(r.c) ? r.c : Object.values(r.c || {});
+      return cells.some((_, idx) => { const val = getVal(r, idx).toLowerCase(); return val === target || makeSlug(val) === target; });
     });
     if (!row && !weddingSlug) {
       row = rows.find((r) => {
@@ -855,18 +900,15 @@ async function loadSpreadsheetData() {
       return "";
     };
 
-    // Mapping sesuai kolom spreadsheet Josjis (A=0 ... AD=29)
     let tema = findColByLabel(["warna", "theme"]) || getVal(row, 5);
-    if (!resolveThemeKey(tema) && Array.isArray(row.c)) {
-      for (let i = 0; i < row.c.length; i++) { const candidate = getVal(row, i); if (resolveThemeKey(candidate)) { tema = candidate; break; } }
+    if (!resolveThemeKey(tema) && row.c) {
+      const cells = Array.isArray(row.c) ? row.c : Object.values(row.c);
+      for (let i = 0; i < cells.length; i++) { const candidate = getVal(row, i); if (resolveThemeKey(candidate)) { tema = candidate; break; } }
     }
     if (!themeParam) {
       const resolvedSheetTheme = resolveThemeKey(tema);
-      if (resolvedSheetTheme) {
-        applyTheme(resolvedSheetTheme);
-      } else if (!window.__HAS_EXPLICIT_THEME__) {
-        applyTheme(window.__INITIAL_THEME__ || "sage");
-      }
+      if (resolvedSheetTheme) applyTheme(resolvedSheetTheme);
+      else if (!window.__HAS_EXPLICIT_THEME__) applyTheme(window.__INITIAL_THEME__ || "sage");
     }
 
     const musikRaw = findColByLabel(["musik"]) || getVal(row, 6);
@@ -901,18 +943,29 @@ async function loadSpreadsheetData() {
       document.getElementById("coverTitle").innerHTML = titleHtml;
       document.getElementById("heroTitle").innerHTML = titleHtml;
     }
+
     if (fotoCover) {
-      const coverUrl = driveToImg(fotoCover, "foto-cover.jpg");
-      document.getElementById("coverBox").style.backgroundImage = `linear-gradient(to top, rgba(24, 20, 18, 0.90) 24%, rgba(24, 20, 18, 0.18) 68%), url("${coverUrl}")`;
+      setCoverBgWithFallback(fotoCover, "foto-cover.jpg");
       const heroImgEl = document.getElementById("heroImg");
-      heroImgEl.src = coverUrl; attachDriveFallback(heroImgEl, fotoCover, "foto-cover.jpg");
+      heroImgEl.referrerPolicy = "no-referrer";
+      attachDriveFallback(heroImgEl, fotoCover, "foto-cover.jpg");
     }
+
     if (brideName) document.getElementById("brideName").textContent = brideName;
     if (brideParents) document.getElementById("brideParents").textContent = formatParents(brideParents, "Putri");
-    if (fotoBride) { const brideImgEl = document.getElementById("brideImg"); brideImgEl.src = driveToImg(fotoBride, "lisa.jpg"); attachDriveFallback(brideImgEl, fotoBride, "lisa.jpg"); }
+    if (fotoBride) {
+      const brideImgEl = document.getElementById("brideImg");
+      brideImgEl.referrerPolicy = "no-referrer";
+      attachDriveFallback(brideImgEl, fotoBride, "lisa.jpg");
+    }
+
     if (groomName) document.getElementById("groomName").textContent = groomName;
     if (groomParents) document.getElementById("groomParents").textContent = formatParents(groomParents, "Putra");
-    if (fotoGroom) { const groomImgEl = document.getElementById("groomImg"); groomImgEl.src = driveToImg(fotoGroom, "jungkook.jpg"); attachDriveFallback(groomImgEl, fotoGroom, "jungkook.jpg"); }
+    if (fotoGroom) {
+      const groomImgEl = document.getElementById("groomImg");
+      groomImgEl.referrerPolicy = "no-referrer";
+      attachDriveFallback(groomImgEl, fotoGroom, "jungkook.jpg");
+    }
 
     const looksLikeMusic = (val) => {
       if (!val) return true;
@@ -939,18 +992,26 @@ async function loadSpreadsheetData() {
         const fiveRaw = Array.from({ length: 5 }, (_, i) => parsedUrls[i % parsedUrls.length]);
         const imgs = fiveRaw.map((u, i) => driveToImg(u, `foto-${i + 1}.jpg`));
         const stripTrack = document.getElementById("stripTrack");
-        stripTrack.innerHTML = [...imgs, ...imgs].map((src, i) => `<img src="${src}" alt="Strip ${(i % 5) + 1}" />`).join("");
+        stripTrack.innerHTML = [...imgs, ...imgs].map((src, i) => `<img referrerpolicy="no-referrer" src="${src}" alt="Strip ${(i % 5) + 1}" />`).join("");
         stripTrack.querySelectorAll("img").forEach((imgEl, i) => attachDriveFallback(imgEl, fiveRaw[i % 5], `foto-${(i % 5) + 1}.jpg`));
+
         const galleryGrid = document.getElementById("galleryGrid");
-        galleryGrid.innerHTML = imgs.map((src, i) => `<img class="${i === 0 ? "full slide-up" : (i % 2 === 1 ? "slide-left" : "slide-right")}" src="${src}" alt="Galeri ${i + 1}" />`).join("");
-        galleryGrid.querySelectorAll("img").forEach((imgEl, idx) => { attachDriveFallback(imgEl, fiveRaw[idx], `foto-${idx + 1}.jpg`); if (window._slideObs) window._slideObs.observe(imgEl); else imgEl.classList.add("in"); });
+        galleryGrid.innerHTML = imgs.map((src, i) => `<img referrerpolicy="no-referrer" class="${i === 0 ? "full slide-up" : (i % 2 === 1 ? "slide-left" : "slide-right")}" src="${src}" alt="Galeri ${i + 1}" />`).join("");
+        galleryGrid.querySelectorAll("img").forEach((imgEl, idx) => {
+          attachDriveFallback(imgEl, fiveRaw[idx], `foto-${idx + 1}.jpg`);
+          if (window._slideObs) window._slideObs.observe(imgEl);
+          else imgEl.classList.add("in");
+        });
       }
     }
 
     const resolveMusicSrc = (raw) => {
       const val = String(raw || "").trim();
       if (!val) return "jalaring-tresna.mp3";
-      if (/^https?:\/\//i.test(val)) { const id = extractDriveId(val); return (val.includes("drive.google.com") && id) ? `https://drive.google.com/uc?export=download&id=${id}` : val; }
+      if (/^https?:\/\//i.test(val)) {
+        const id = extractDriveId(val);
+        return (val.includes("drive.google.com") && id) ? `https://drive.google.com/uc?export=download&id=${id}` : val;
+      }
       if (/\.(mp3|wav|m4a|ogg|aac)$/i.test(val)) return val;
       const slug = val.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
       return slug ? `${slug}.mp3` : "jalaring-tresna.mp3";
