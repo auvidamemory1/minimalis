@@ -53,6 +53,10 @@
   document.documentElement.setAttribute("data-theme", t);
   document.documentElement.style.setProperty("--page-bg", PAGE_BG[t] || PAGE_BG.hijau);
   document.documentElement.style.backgroundColor = PAGE_BG[t] || PAGE_BG.hijau;
+  setTimeout(function () {
+    var p = document.getElementById("preloader");
+    if (p) { p.classList.add("hide"); p.style.display = "none"; }
+  }, 900);
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -501,31 +505,39 @@ section { padding: 34px 20px; }
 }
 .deco-pin {
   position: absolute;
-  top: -7px;
+  top: -11px;
   left: 50%;
-  transform: translateX(-50%);
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, var(--paper), var(--accent) 75%);
-  border: 1px solid var(--accent-dark);
-  box-shadow: 0 3px 5px var(--accent-soft);
+  transform: translateX(-50%) rotate(2.5deg);
+  width: 54px;
+  height: 17px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.68), var(--petal-tint));
+  border-left: 1px dashed var(--line);
+  border-right: 1px dashed var(--line);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 2px 4px var(--accent-soft);
   z-index: 6;
   pointer-events: none;
+  border-radius: 1px;
+  opacity: 0.85;
 }
 .deco-tack {
   position: absolute;
-  top: -8px;
+  top: -11px;
   left: 50%;
-  transform: translateX(-50%);
-  width: 15px;
-  height: 15px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 32%, var(--gold), var(--accent-dark) 82%);
-  border: 1px solid var(--accent-dark);
-  box-shadow: 0 4px 6px var(--accent-soft);
+  transform: translateX(-50%) rotate(-4deg);
+  width: 58px;
+  height: 18px;
+  background: linear-gradient(180deg, var(--gold), var(--soft-box));
+  border-left: 1px dashed var(--line);
+  border-right: 1px dashed var(--line);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 2px 5px var(--accent-soft);
   z-index: 6;
   pointer-events: none;
+  border-radius: 1px;
+  opacity: 0.88;
 }
 
 form { display: grid; gap: 10px; margin-bottom: 16px; }
@@ -833,12 +845,22 @@ applyTheme(window.__INITIAL_THEME__ || "hijau");
 const preloader = document.getElementById("preloader");
 let preloaderDone = false;
 const hidePreloader = () => {
-  if (preloaderDone || !preloader) return;
+  if (preloaderDone) return;
   preloaderDone = true;
-  preloader.classList.add("hide");
+  const el = document.getElementById("preloader");
+  if (el) {
+    el.classList.add("hide");
+    el.style.opacity = "0";
+    el.style.visibility = "hidden";
+    el.style.pointerEvents = "none";
+    setTimeout(() => { try { el.style.display = "none"; } catch (_) {} }, 400);
+  }
 };
-setTimeout(hidePreloader, 4500);
-window.addEventListener("load", () => setTimeout(hidePreloader, 1000));
+window.addEventListener("error", hidePreloader);
+window.addEventListener("unhandledrejection", hidePreloader);
+setTimeout(hidePreloader, 800);
+document.addEventListener("DOMContentLoaded", () => setTimeout(hidePreloader, 150));
+window.addEventListener("load", () => setTimeout(hidePreloader, 100));
 
 const rawSearch = (location.search || "").replace(/^\?/, "");
 const params = new URLSearchParams(rawSearch);
@@ -1053,7 +1075,7 @@ const renderGallery = (rawUrls) => {
 async function loadSpreadsheetData() {
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 10000);
+    const timer = setTimeout(() => controller.abort(), 4500);
     const res = await fetch(SHEET_URL, { signal: controller.signal, cache: "no-store" });
     clearTimeout(timer);
     const text = await res.text();
@@ -1200,8 +1222,7 @@ async function loadSpreadsheetData() {
     if (parsedTarget) { targetMs = parsedTarget; tick(); }
 
     if (fotoGalRaw) {
-      const parsedUrls = fotoGalRaw.split(/[
-,]+/).map((u) => u.trim()).filter(Boolean);
+      const parsedUrls = fotoGalRaw.split(/[\n,]+/).map((u) => u.trim()).filter(Boolean);
       if (parsedUrls.length) {
         const stripImgs = parsedUrls.map((u, i) => driveToImg(u, `foto-${i + 1}.jpg`));
         const stripTrack = document.getElementById("stripTrack");
