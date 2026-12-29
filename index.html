@@ -361,8 +361,8 @@ section { padding: 34px 20px; }
 /* Bingkai foto mempelai dengan gambar arch bunga 1001345323.jpg */
 .couple-frame {
   position: relative;
-  width: 244px;
-  height: 324px;
+  width: 236px;
+  height: 318px;
   margin: 0 auto 14px;
   display: flex;
   align-items: center;
@@ -373,40 +373,28 @@ section { padding: 34px 20px; }
 .couple-frame img.portrait {
   position: relative;
   z-index: 2;
-  width: 184px;
-  height: 252px;
+  width: 170px;
+  height: 236px;
   object-fit: cover;
   object-position: center 12%;
-  border-radius: 999px 999px 10px 10px;
+  border-radius: 999px 999px 14px 14px;
   display: block;
   border: 2px solid var(--gold);
   box-shadow: 0 10px 24px var(--accent-soft);
+  margin-top: 10px;
 }
-.couple-frame-floral-tr {
+.couple-frame-overlay {
   position: absolute;
-  top: -12px;
-  right: -4px;
-  width: 96px;
-  height: auto;
+  inset: -4px -10px;
+  width: calc(100% + 20px);
+  height: calc(100% + 8px);
+  object-fit: contain;
   pointer-events: none;
-  z-index: 5;
+  z-index: 4;
   mix-blend-mode: multiply;
-  filter: var(--floral-filter) contrast(1.22) brightness(1.08);
-  opacity: 0.96;
-  transition: filter 0.45s ease;
-}
-.couple-frame-floral-bl {
-  position: absolute;
-  bottom: -10px;
-  left: -4px;
-  width: 96px;
-  height: auto;
-  pointer-events: none;
-  z-index: 5;
-  mix-blend-mode: multiply;
-  transform: rotate(180deg);
-  filter: var(--floral-filter) contrast(1.22) brightness(1.08);
-  opacity: 0.96;
+  filter: var(--floral-filter) contrast(1.28) brightness(1.12);
+  -webkit-mask-image: radial-gradient(ellipse 76% 84% at 50% 50%, #000 68%, rgba(0,0,0,0.35) 86%, transparent 100%);
+  mask-image: radial-gradient(ellipse 76% 84% at 50% 50%, #000 68%, rgba(0,0,0,0.35) 86%, transparent 100%);
   transition: filter 0.45s ease;
 }
 @keyframes float-slow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
@@ -647,8 +635,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.85; 
     <div class="person slide-left">
       <div class="couple-frame">
         <img class="portrait" id="brideImg" referrerpolicy="no-referrer" src="lisa.jpg" alt="Mempelai Wanita" />
-        <img class="couple-frame-floral-tr" src="1001345986.jpg" alt="" aria-hidden="true" />
-        <img class="couple-frame-floral-bl" src="1001345986.jpg" alt="" aria-hidden="true" />
+        <img class="couple-frame-overlay" src="1001345323.jpg" alt="" aria-hidden="true" />
       </div>
       <h3 class="serif" id="brideName">Lalisa Prameswari</h3>
       <p class="muted" id="brideParents">Putri dari Bpk. Marco Manoban &amp; Ibu Chitthip Prameswari</p>
@@ -656,8 +643,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.85; 
     <div class="person slide-right">
       <div class="couple-frame">
         <img class="portrait" id="groomImg" referrerpolicy="no-referrer" src="jungkook.jpg" alt="Mempelai Pria" />
-        <img class="couple-frame-floral-tr" src="1001345986.jpg" alt="" aria-hidden="true" />
-        <img class="couple-frame-floral-bl" src="1001345986.jpg" alt="" aria-hidden="true" />
+        <img class="couple-frame-overlay" src="1001345323.jpg" alt="" aria-hidden="true" />
       </div>
       <h3 class="serif" id="groomName">Jeon Jungkook Wijaya</h3>
       <p class="muted" id="groomParents">Putra dari Bpk. Hendra Wijaya &amp; Ibu Jeon Min-hee</p>
