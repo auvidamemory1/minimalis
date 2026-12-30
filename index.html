@@ -708,7 +708,6 @@ input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; 
       <a class="btn btn-outline zoom-in" id="resepsiMapBtn" href="#" target="_blank" rel="noopener" style="display:none;">Google Map Lokasi Resepsi</a>
     </div>
     <div class="event-box zoom-in" id="sharedEventLocationBox" style="display:none;">
-      <p class="event-loc fade-in" id="sharedEventLocation" style="margin-top:0;"></p>
       <a class="btn btn-outline zoom-in" id="sharedEventMapBtn" href="#" target="_blank" rel="noopener">Google Map</a>
     </div>
   </section>
@@ -1206,11 +1205,11 @@ const applyDataToDom = (data) => {
       akadLocEl.style.display = "block";
       resepsiLocEl.textContent = sharedAddr;
       resepsiLocEl.style.display = "block";
-      if (sharedLocBox && sharedLocEl && sharedMapBtn) {
-        sharedLocEl.textContent = sharedAddr;
+      if (sharedLocBox && sharedMapBtn) {
+        if (sharedLocEl) sharedLocEl.textContent = "";
         sharedMapBtn.href = sharedMap || "#";
         sharedMapBtn.style.display = sharedMap ? "inline-flex" : "none";
-        sharedLocBox.style.display = "block";
+        sharedLocBox.style.display = sharedMap ? "block" : "none";
       }
     } else {
       akadLocEl.style.display = "none";
