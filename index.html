@@ -313,48 +313,7 @@ body.data-loading #groomParents {
   z-index: 2;
 }
 
-/* Ornamen bunga & ranting pojok yang terus bergerak melambai-lambai */
-.sway-corner {
-  position: fixed;
-  pointer-events: none;
-  z-index: 14;
-  width: 138px;
-  height: auto;
-  opacity: 0.92;
-  will-change: transform;
-}
-.sway-corner.top-right {
-  top: -8px;
-  right: max(-14px, calc(50% - 244px));
-  transform-origin: 88% 8%;
-  animation: floral-sway-tr 5.2s ease-in-out infinite;
-}
-.sway-corner.bottom-left {
-  bottom: 42px;
-  left: max(-14px, calc(50% - 244px));
-  transform-origin: 12% 92%;
-  animation: floral-sway-bl 6s ease-in-out infinite;
-}
-.sway-corner .branch-inner {
-  transform-origin: inherit;
-  animation: floral-flutter 3.8s ease-in-out infinite;
-}
-@keyframes floral-sway-tr {
-  0%, 100% { transform: rotate(0deg) translate3d(0, 0, 0); }
-  25% { transform: rotate(4.2deg) translate3d(-2px, 3px, 0); }
-  50% { transform: rotate(-2.5deg) translate3d(2px, -1px, 0); }
-  75% { transform: rotate(3.4deg) translate3d(-1px, 2px, 0); }
-}
-@keyframes floral-sway-bl {
-  0%, 100% { transform: rotate(0deg) translate3d(0, 0, 0); }
-  25% { transform: rotate(-4deg) translate3d(2px, -2px, 0); }
-  50% { transform: rotate(2.8deg) translate3d(-2px, 2px, 0); }
-  75% { transform: rotate(-3.1deg) translate3d(1px, -1px, 0); }
-}
-@keyframes floral-flutter {
-  0%, 100% { transform: scale(1) skewX(0deg); }
-  50% { transform: scale(1.03) skewX(1.6deg); }
-}
+
 .serif { font-family: "Cormorant Garamond", serif; }
 .muted { color: var(--muted); font-size: 13px; line-height: 1.55; }
 
@@ -592,83 +551,7 @@ input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; 
 </div>
 
 <div class="frame">
-  <!-- Ornamen bunga & ranting pojok melambai-lambai (otomatis ikut warna tema) -->
-  <svg class="sway-corner top-right" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <g class="branch-inner">
-      <path d="M158 6 C128 24, 96 48, 68 82 C52 101, 38 120, 26 144" stroke="var(--leaf-main)" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="M126 27 C110 18, 95 16, 78 20" stroke="var(--leaf-main)" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M104 44 C108 62, 102 80, 92 96" stroke="var(--leaf-main)" stroke-width="1.5" stroke-linecap="round"/>
-      <path d="M78 69 C60 66, 44 70, 30 80" stroke="var(--leaf-main)" stroke-width="1.5" stroke-linecap="round"/>
-      <!-- Daun-daun -->
-      <path d="M116 32 C104 20, 90 20, 82 28 C94 36, 108 36, 116 32 Z" fill="var(--leaf-soft)" fill-opacity="0.88"/>
-      <path d="M103 48 C116 44, 128 50, 130 62 C118 64, 106 58, 103 48 Z" fill="var(--leaf-main)" fill-opacity="0.72"/>
-      <path d="M84 62 C70 50, 56 52, 48 62 C60 70, 74 70, 84 62 Z" fill="var(--leaf-soft)" fill-opacity="0.85"/>
-      <path d="M64 88 C74 96, 74 112, 64 122 C54 112, 54 98, 64 88 Z" fill="var(--leaf-soft)" fill-opacity="0.8"/>
-      <path d="M44 110 C28 106, 16 112, 12 124 C26 126, 38 120, 44 110 Z" fill="var(--leaf-main)" fill-opacity="0.65"/>
-      <!-- Bunga 1 (utama) -->
-      <g transform="translate(122, 26)">
-        <circle cx="0" cy="-10" r="8" fill="var(--petal-main)" stroke="var(--gold)" stroke-width="0.6"/>
-        <circle cx="9.5" cy="-3" r="8" fill="var(--petal-tint)" stroke="var(--gold)" stroke-width="0.6"/>
-        <circle cx="6" cy="8" r="8" fill="var(--petal-main)" stroke="var(--gold)" stroke-width="0.6"/>
-        <circle cx="-6" cy="8" r="8" fill="var(--petal-tint)" stroke="var(--gold)" stroke-width="0.6"/>
-        <circle cx="-9.5" cy="-3" r="8" fill="var(--petal-main)" stroke="var(--gold)" stroke-width="0.6"/>
-        <circle cx="0" cy="0" r="4.5" fill="var(--gold)"/>
-      </g>
-      <!-- Bunga 2 (kecil) -->
-      <g transform="translate(76, 68) scale(0.76)">
-        <circle cx="0" cy="-9" r="7.5" fill="var(--petal-tint)" stroke="var(--gold)" stroke-width="0.6"/>
-        <circle cx="8.5" cy="-2.5" r="7.5" fill="var(--petal-main)" stroke="var(--gold)" stroke-width="0.6"/>
-        <circle cx="5.2" cy="7.5" r="7.5" fill="var(--petal-tint)" stroke="var(--gold)" stroke-width="0.6"/>
-        <circle cx="-5.2" cy="7.5" r="7.5" fill="var(--petal-main)" stroke="var(--gold)" stroke-width="0.6"/>
-        <circle cx="-8.5" cy="-2.5" r="7.5" fill="var(--petal-tint)" stroke="var(--gold)" stroke-width="0.6"/>
-        <circle cx="0" cy="0" r="4" fill="var(--accent)"/>
-      </g>
-      <!-- Kuncup / mutiara halus -->
-      <circle cx="78" cy="20" r="3.2" fill="var(--petal-main)" stroke="var(--gold)" stroke-width="0.6"/>
-      <circle cx="92" cy="96" r="3" fill="var(--petal-tint)" stroke="var(--gold)" stroke-width="0.6"/>
-      <circle cx="30" cy="80" r="2.8" fill="var(--petal-main)" stroke="var(--gold)" stroke-width="0.6"/>
-      <circle cx="26" cy="144" r="3.2" fill="var(--petal-tint)" stroke="var(--gold)" stroke-width="0.6"/>
-    </g>
-  </svg>
-
-  <svg class="sway-corner bottom-left" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <g class="branch-inner">
-      <path d="M2 154 C32 136, 64 112, 92 78 C108 59, 122 40, 134 16" stroke="var(--leaf-main)" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="M34 133 C50 142, 65 144, 82 140" stroke="var(--leaf-main)" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M56 116 C52 98, 58 80, 68 64" stroke="var(--leaf-main)" stroke-width="1.5" stroke-linecap="round"/>
-      <path d="M82 91 C100 94, 116 90, 130 80" stroke="var(--leaf-main)" stroke-width="1.5" stroke-linecap="round"/>
-      <!-- Daun-daun -->
-      <path d="M44 128 C56 140, 70 140, 78 132 C66 124, 52 124, 44 128 Z" fill="var(--leaf-soft)" fill-opacity="0.88"/>
-      <path d="M57 112 C44 116, 32 110, 30 98 C42 96, 54 102, 57 112 Z" fill="var(--leaf-main)" fill-opacity="0.72"/>
-      <path d="M76 98 C90 110, 104 108, 112 98 C100 90, 86 90, 76 98 Z" fill="var(--leaf-soft)" fill-opacity="0.85"/>
-      <path d="M96 72 C86 64, 86 48, 96 38 C106 48, 106 62, 96 72 Z" fill="var(--leaf-soft)" fill-opacity="0.8"/>
-      <path d="M116 50 C132 54, 144 48, 148 36 C134 34, 122 40, 116 50 Z" fill="var(--leaf-main)" fill-opacity="0.65"/>
-      <!-- Bunga 1 (utama) -->
-      <g transform="translate(38, 134)">
-        <circle cx="0" cy="-10" r="8" fill="var(--petal-main)" stroke="var(--gold)" stroke-width="0.6"/>
-        <circle cx="9.5" cy="-3" r="8" fill="var(--petal-tint)" stroke="var(--gold)" stroke-width="0.6"/>
-        <circle cx="6" cy="8" r="8" fill="var(--petal-main)" stroke="var(--gold)" stroke-width="0.6"/>
-        <circle cx="-6" cy="8" r="8" fill="var(--petal-tint)" stroke="var(--gold)" stroke-width="0.6"/>
-        <circle cx="-9.5" cy="-3" r="8" fill="var(--petal-main)" stroke="var(--gold)" stroke-width="0.6"/>
-        <circle cx="0" cy="0" r="4.5" fill="var(--gold)"/>
-      </g>
-      <!-- Bunga 2 (kecil) -->
-      <g transform="translate(84, 92) scale(0.76)">
-        <circle cx="0" cy="-9" r="7.5" fill="var(--petal-tint)" stroke="var(--gold)" stroke-width="0.6"/>
-        <circle cx="8.5" cy="-2.5" r="7.5" fill="var(--petal-main)" stroke="var(--gold)" stroke-width="0.6"/>
-        <circle cx="5.2" cy="7.5" r="7.5" fill="var(--petal-tint)" stroke="var(--gold)" stroke-width="0.6"/>
-        <circle cx="-5.2" cy="7.5" r="7.5" fill="var(--petal-main)" stroke="var(--gold)" stroke-width="0.6"/>
-        <circle cx="-8.5" cy="-2.5" r="7.5" fill="var(--petal-tint)" stroke="var(--gold)" stroke-width="0.6"/>
-        <circle cx="0" cy="0" r="4" fill="var(--accent)"/>
-      </g>
-      <!-- Kuncup / mutiara halus -->
-      <circle cx="82" cy="140" r="3.2" fill="var(--petal-main)" stroke="var(--gold)" stroke-width="0.6"/>
-      <circle cx="68" cy="64" r="3" fill="var(--petal-tint)" stroke="var(--gold)" stroke-width="0.6"/>
-      <circle cx="130" cy="80" r="2.8" fill="var(--petal-main)" stroke="var(--gold)" stroke-width="0.6"/>
-      <circle cx="134" cy="16" r="3.2" fill="var(--petal-tint)" stroke="var(--gold)" stroke-width="0.6"/>
-    </g>
-  </svg>
-  <header id="sec-cover">
+<header id="sec-cover">
     <img class="hero-img zoom-out" id="heroImg" referrerpolicy="no-referrer" src="foto-cover.jpg" alt="Foto cover" />
     <div class="hero-info fade-in">
       <p class="muted fade-in">The Wedding Of</p>
