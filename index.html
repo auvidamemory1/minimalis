@@ -341,11 +341,24 @@ body.data-loading #groomParents {
 .cover.hide { display: none; }
 .cover-box {
   width: 100%; max-width: 460px; height: 100%;
-  display: flex; flex-direction: column; justify-content: flex-end; text-align: center;
-  color: #fff; padding: 36px 24px 48px;
+  display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center;
+  color: var(--ink); padding: 32px 24px 44px;
   background-color: var(--page-bg);
-  background-image: linear-gradient(to top, rgba(24, 20, 18, 0.90) 24%, rgba(24, 20, 18, 0.18) 68%), url("foto-cover.jpg");
-  background-position: center 15%; background-size: cover; background-repeat: no-repeat;
+  background-image: radial-gradient(circle at 50% 28%, rgba(255,255,255,0.45) 0%, transparent 62%), var(--frame-bg);
+  background-size: cover; background-repeat: no-repeat;
+}
+.cover-hero-wrap {
+  width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.cover-heart-frame {
+  position: relative; width: 256px; max-width: 74vw; aspect-ratio: 1 / 0.94;
+  filter: drop-shadow(0 12px 24px var(--accent-soft));
+}
+.cover-heart-frame svg {
+  width: 100%; height: 100%; display: block; overflow: visible;
+}
+.cover-bottom-wrap {
+  width: 100%; display: flex; flex-direction: column; align-items: center;
 }
 .cover-box h1 { font-size: 44px; font-weight: 400; line-height: 1.08; margin: 6px 0 18px; text-shadow: 0 2px 12px rgba(0,0,0,0.35); transition: opacity 0.25s ease; }
 .guest-box {
@@ -557,13 +570,28 @@ input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; 
 
 <div class="cover" id="cover">
   <div class="cover-box" id="coverBox">
-    <p style="font-size:11px; letter-spacing:3px; text-transform:uppercase;">The Wedding Of</p>
-    <h1 class="serif" id="coverTitle"></h1>
-    <div class="guest-box">
-      <small>Kepada Yth. Bapak/Ibu/Saudara/i</small>
-      <strong id="guestName">Tamu Undangan</strong>
+    <div class="cover-hero-wrap">
+      <p style="font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--muted);">The Wedding Of</p>
+      <div class="cover-heart-frame" aria-hidden="false">
+        <svg viewBox="0 0 240 220" role="img" aria-label="Foto pembuka berbentuk hati">
+          <defs>
+            <clipPath id="coverHeartClip">
+              <path d="M120 206 C112 199 14 136 14 72 C14 35 42 12 72 12 C92 12 109 22 120 38 C131 22 148 12 168 12 C198 12 226 35 226 72 C226 136 128 199 120 206 Z" />
+            </clipPath>
+          </defs>
+          <path d="M120 206 C112 199 14 136 14 72 C14 35 42 12 72 12 C92 12 109 22 120 38 C131 22 148 12 168 12 C198 12 226 35 226 72 C226 136 128 199 120 206 Z" fill="var(--card-bg)" stroke="var(--gold)" stroke-width="4" />
+          <image id="coverHeartImg" href="foto-cover.jpg" x="10" y="8" width="220" height="204" preserveAspectRatio="xMidYMin slice" clip-path="url(#coverHeartClip)" />
+        </svg>
+      </div>
+      <h1 class="serif" id="coverTitle" style="color:var(--ink); text-shadow:none; margin:4px 0 6px;"></h1>
     </div>
-    <button class="btn" id="openBtn" type="button">Buka Undangan</button>
+    <div class="cover-bottom-wrap">
+      <div class="guest-box" style="width:100%;">
+        <small>Kepada Yth. Bapak/Ibu/Saudara/i</small>
+        <strong id="guestName">Tamu Undangan</strong>
+      </div>
+      <button class="btn" id="openBtn" type="button" style="width:100%;">Buka Undangan</button>
+    </div>
   </div>
 </div>
 
@@ -948,15 +976,14 @@ const attachDriveFallback = (imgEl, rawUrl, fallback) => {
 };
 
 const setCoverBgWithFallback = (rawUrl, fallback) => {
-  const coverBox = document.getElementById("coverBox");
-  if (!coverBox) return;
-  const overlay = "linear-gradient(to top, rgba(24, 20, 18, 0.90) 24%, rgba(24, 20, 18, 0.18) 68%)";
+  const heartImg = document.getElementById("coverHeartImg");
+  if (!heartImg) return;
   const candidates = getDriveCandidates(rawUrl, fallback);
   const tryLoad = (i) => {
-    if (i >= candidates.length) { coverBox.style.backgroundImage = `${overlay}, url("${fallback}")`; return; }
+    if (i >= candidates.length) { heartImg.setAttribute("href", fallback); return; }
     const probe = new Image();
     probe.referrerPolicy = "no-referrer";
-    probe.onload = () => { coverBox.style.backgroundImage = `${overlay}, url("${candidates[i]}")`; };
+    probe.onload = () => { heartImg.setAttribute("href", candidates[i]); };
     probe.onerror = () => tryLoad(i + 1);
     probe.src = candidates[i];
   };
