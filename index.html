@@ -483,8 +483,27 @@ section { padding: 34px 20px; }
   pointer-events: none;
   z-index: 6;
   mix-blend-mode: normal;
-  filter: var(--floral-accent-filter) drop-shadow(0 3px 8px rgba(0, 0, 0, 0.22));
-  opacity: 1;
+  filter: brightness(0.28) contrast(1.35) saturate(1.2) drop-shadow(0 0 7px var(--accent)) drop-shadow(0 0 14px var(--gold));
+  -webkit-mask-image: radial-gradient(ellipse 62% 72% at 50% 58%, #000 38%, rgba(0, 0, 0, 0.72) 100%);
+  mask-image: radial-gradient(ellipse 62% 72% at 50% 58%, #000 38%, rgba(0, 0, 0, 0.72) 100%);
+  opacity: 0.98;
+  transition: filter 0.45s ease, opacity 0.45s ease;
+}
+.couple-frame .frame-bottom-floral-tint {
+  position: absolute;
+  left: -14px;
+  right: -14px;
+  bottom: -16px;
+  width: calc(100% + 28px);
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+  z-index: 5;
+  mix-blend-mode: normal;
+  filter: var(--floral-accent-filter) brightness(1.18) saturate(1.15);
+  -webkit-mask-image: radial-gradient(ellipse 56% 64% at 50% 60%, transparent 44%, rgba(0, 0, 0, 0.85) 72%, #000 100%);
+  mask-image: radial-gradient(ellipse 56% 64% at 50% 60%, transparent 44%, rgba(0, 0, 0, 0.85) 72%, #000 100%);
+  opacity: 0.95;
   transition: filter 0.45s ease, opacity 0.45s ease;
 }
 @keyframes float-slow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
@@ -642,6 +661,7 @@ input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; 
       <div class="couple-anim slide-left">
       <div class="couple-frame">
         <img class="portrait" id="brideImg" referrerpolicy="no-referrer" src="lisa.jpg" alt="Mempelai Wanita" />
+        <img class="frame-bottom-floral-tint" src="1001343795.png" alt="" aria-hidden="true" />
         <img class="frame-bottom-floral" src="1001343795.png" alt="" aria-hidden="true" />
       </div>
       </div>
@@ -652,6 +672,7 @@ input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; 
       <div class="couple-anim slide-right">
       <div class="couple-frame">
         <img class="portrait" id="groomImg" referrerpolicy="no-referrer" src="jungkook.jpg" alt="Mempelai Pria" />
+        <img class="frame-bottom-floral-tint" src="1001343795.png" alt="" aria-hidden="true" />
         <img class="frame-bottom-floral" src="1001343795.png" alt="" aria-hidden="true" />
       </div>
       </div>
