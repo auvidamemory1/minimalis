@@ -1084,7 +1084,13 @@ const parseIndoDate = (dateStr, timeStr) => {
   if (tm) { hh = parseInt(tm[1], 10); mm = parseInt(tm[2], 10); }
   return new Date(parseInt(m[3], 10), mon, parseInt(m[1], 10), hh, mm, 0).getTime();
 };
-const extractAccountNo = (bankStr) => { const m = String(bankStr || "").match(/\d{5,}/); return m ? m[0] : ""; };
+const extractAccountNo = (bankStr) => {
+  const s = String(bankStr || "");
+  const m = s.match(/\d[\d\s.-]{4,}\d/);
+  if (m) return m[0].replace(/[^\d]/g, "");
+  const fallback = s.match(/\d{4,}/);
+  return fallback ? fallback[0] : "";
+};
 
 const renderGallery = (rawUrls) => {
   const container = document.getElementById("galleryContainer");
@@ -1248,7 +1254,8 @@ const applyDataToDom = (data) => {
   if (banks.length) {
     bankList.innerHTML = banks.map((b) => {
       const acc = extractAccountNo(b);
-      return `<div class="bank-item"><p><strong>${escapeHtml(b)}</strong></p>${acc ? `<button class="btn btn-outline copyBtn" data-copy="${escapeHtml(acc)}" type="button" style="margin-top:8px;">Salin Rekening</button>` : ""}</div>`;
+      const copyVal = acc || String(b || "").trim();
+      return `<div class="bank-item"><p><strong>${escapeHtml(b)}</strong></p><button class="btn btn-outline copyBtn" data-copy="${escapeHtml(copyVal)}" type="button" style="margin-top:8px;">Salin Rekening</button></div>`;
     }).join("");
     bindCopyButtons();
   } else {
