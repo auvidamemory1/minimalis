@@ -696,8 +696,8 @@ input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; 
       <div class="event-day zoom-in" id="akadDay">-</div>
       <div class="event-date fade-in" id="akadDate">-</div>
       <div class="event-time fade-in" id="akadTime">-</div>
-      <p class="event-loc fade-in" id="akadLocation"></p>
-      <a class="btn btn-outline zoom-in" id="akadMapBtn" href="#" target="_blank" rel="noopener">Google Map</a>
+      <p class="event-loc fade-in" id="akadLocation" style="display:none;"></p>
+      <a class="btn btn-outline zoom-in" id="akadMapBtn" href="#" target="_blank" rel="noopener" style="display:none;">Google Map</a>
     </div>
     <div class="event-box slide-right">
       <h3 class="serif fade-in">Resepsi</h3>
@@ -706,6 +706,10 @@ input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; 
       <div class="event-time fade-in" id="resepsiTime">-</div>
       <p class="event-loc fade-in" id="resepsiLocation" style="display:none;"></p>
       <a class="btn btn-outline zoom-in" id="resepsiMapBtn" href="#" target="_blank" rel="noopener" style="display:none;">Google Map Lokasi Resepsi</a>
+    </div>
+    <div class="event-box zoom-in" id="sharedEventLocationBox" style="display:none;">
+      <p class="event-loc fade-in" id="sharedEventLocation" style="margin-top:0;"></p>
+      <a class="btn btn-outline zoom-in" id="sharedEventMapBtn" href="#" target="_blank" rel="noopener">Google Map</a>
     </div>
   </section>
 
@@ -1059,9 +1063,16 @@ const parseEventText = (txt) => {
   const s = String(txt).trim(), commaIdx = s.indexOf(",");
   let day = "", rest = s;
   if (commaIdx > -1) { day = s.slice(0, commaIdx).trim(); rest = s.slice(commaIdx + 1).trim(); }
-  const jamMatch = rest.match(/^(.*?)\s+jam\s+(.+)$/i);
-  if (jamMatch) return { day: day || "-", date: jamMatch[1].trim(), time: jamMatch[2].trim() + (jamMatch[2].toLowerCase().includes("wib") ? "" : " WIB") };
-  return { day: day || "-", date: rest, time: "-" };
+  const timeMatch = rest.match(/^(.*?)(?:,\s*|\s+)(?:pukul|jam)\s+(.+)$/i);
+  if (timeMatch) {
+    const datePart = timeMatch[1].replace(/,\s*$/, "").trim() || "-";
+    const rawTime = timeMatch[2].trim();
+    const formattedTime = /^pukul/i.test(rawTime)
+      ? rawTime
+      : `Pukul ${rawTime}${/wib|wita|wit/i.test(rawTime) ? "" : " WIB"}`;
+    return { day: day || "-", date: datePart, time: formattedTime };
+  }
+  return { day: day || "-", date: rest || "-", time: "-" };
 };
 const parseIndoDate = (dateStr, timeStr) => {
   const months = { januari: 0, februari: 1, maret: 2, april: 3, mei: 4, juni: 5, juli: 6, agustus: 7, september: 8, oktober: 9, november: 10, desember: 11 };
@@ -1141,21 +1152,71 @@ const applyDataToDom = (data) => {
   const akadMapBtn = document.getElementById("akadMapBtn");
   const resepsiLocEl = document.getElementById("resepsiLocation");
   const resepsiMapBtn = document.getElementById("resepsiMapBtn");
-  if (data.loc1) akadLocEl.textContent = data.loc1;
-  if (data.map1) akadMapBtn.href = data.map1;
+  const sharedLocBox = document.getElementById("sharedEventLocationBox");
+  const sharedLocEl = document.getElementById("sharedEventLocation");
+  const sharedMapBtn = document.getElementById("sharedEventMapBtn");
+  const isEmptyOrDash = (s) => {
+    const t = String(s || "").trim();
+    return !t || /^[-–—]+$/.test(t);
+  };
   const normAddr = (s) => String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
-  const hasTwoLocations = Boolean(data.loc2Raw && normAddr(data.loc2Raw) !== normAddr(data.loc1)) || Boolean(data.map2Raw && data.map2Raw !== data.map1);
+  const loc1Clean = isEmptyOrDash(data.loc1) ? "" : String(data.loc1).trim();
+  const loc2Clean = isEmptyOrDash(data.loc2Raw) ? "" : String(data.loc2Raw).trim();
+  const map1Clean = isEmptyOrDash(data.map1) ? "" : String(data.map1).trim();
+  const map2Clean = isEmptyOrDash(data.map2Raw) ? "" : String(data.map2Raw).trim();
+  const hasTwoLocations = Boolean(loc1Clean && loc2Clean && normAddr(loc2Clean) !== normAddr(loc1Clean))
+    || Boolean(map1Clean && map2Clean && map2Clean !== map1Clean);
   if (hasTwoLocations) {
-    akadMapBtn.textContent = "Google Map Lokasi Akad";
-    resepsiLocEl.style.display = "block";
-    resepsiLocEl.textContent = data.loc2Raw || data.loc1;
-    resepsiMapBtn.style.display = "inline-flex";
-    resepsiMapBtn.textContent = "Google Map Lokasi Resepsi";
-    resepsiMapBtn.href = data.map2Raw || data.map1;
+    if (sharedLocBox) sharedLocBox.style.display = "none";
+    if (loc1Clean) {
+      akadLocEl.textContent = loc1Clean;
+      akadLocEl.style.display = "block";
+    } else {
+      akadLocEl.style.display = "none";
+    }
+    if (map1Clean) {
+      akadMapBtn.href = map1Clean;
+      akadMapBtn.textContent = "Google Map Lokasi Akad";
+      akadMapBtn.style.display = "inline-flex";
+    } else {
+      akadMapBtn.style.display = "none";
+    }
+    const rLoc = loc2Clean || loc1Clean;
+    if (rLoc) {
+      resepsiLocEl.textContent = rLoc;
+      resepsiLocEl.style.display = "block";
+    } else {
+      resepsiLocEl.style.display = "none";
+    }
+    const rMap = map2Clean || map1Clean;
+    if (rMap) {
+      resepsiMapBtn.href = rMap;
+      resepsiMapBtn.textContent = "Google Map Lokasi Resepsi";
+      resepsiMapBtn.style.display = "inline-flex";
+    } else {
+      resepsiMapBtn.style.display = "none";
+    }
   } else {
-    akadMapBtn.textContent = "Google Map";
-    resepsiLocEl.style.display = "none";
+    akadMapBtn.style.display = "none";
     resepsiMapBtn.style.display = "none";
+    const sharedAddr = loc1Clean || loc2Clean;
+    const sharedMap = map1Clean || map2Clean;
+    if (sharedAddr) {
+      akadLocEl.textContent = sharedAddr;
+      akadLocEl.style.display = "block";
+      resepsiLocEl.textContent = sharedAddr;
+      resepsiLocEl.style.display = "block";
+      if (sharedLocBox && sharedLocEl && sharedMapBtn) {
+        sharedLocEl.textContent = sharedAddr;
+        sharedMapBtn.href = sharedMap || "#";
+        sharedMapBtn.style.display = sharedMap ? "inline-flex" : "none";
+        sharedLocBox.style.display = "block";
+      }
+    } else {
+      akadLocEl.style.display = "none";
+      resepsiLocEl.style.display = "none";
+      if (sharedLocBox) sharedLocBox.style.display = "none";
+    }
   }
 
   const parsedTarget = parseIndoDate(data.weddingDate || akad.date, akad.time);
@@ -1180,13 +1241,19 @@ const applyDataToDom = (data) => {
   }
 
   const bankList = document.getElementById("bankList");
-  const banks = [data.bank1, data.bank2].filter(Boolean);
+  const isValidBank = (b) => {
+    const t = String(b || "").trim();
+    return Boolean(t) && !/^[-–—]+$/.test(t);
+  };
+  const banks = [data.bank1, data.bank2].filter(isValidBank);
   if (banks.length) {
     bankList.innerHTML = banks.map((b) => {
       const acc = extractAccountNo(b);
       return `<div class="bank-item"><p><strong>${escapeHtml(b)}</strong></p>${acc ? `<button class="btn btn-outline copyBtn" data-copy="${escapeHtml(acc)}" type="button" style="margin-top:8px;">Salin Rekening</button>` : ""}</div>`;
     }).join("");
     bindCopyButtons();
+  } else {
+    bankList.innerHTML = "";
   }
   if (data.giftAddr) document.getElementById("giftAddress").textContent = data.giftAddr;
 };
