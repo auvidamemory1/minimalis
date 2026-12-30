@@ -381,7 +381,7 @@ section { padding: 34px 20px; }
 /* Efek masuk untuk semua foto dan tulisan: slide, fade-in, zoom-in, zoom-out */
 .slide-left, .slide-right, .slide-up, .fade-in, .zoom-in, .zoom-out {
   opacity: 0;
-  transition: transform 1.4s cubic-bezier(0.18, 0.82, 0.24, 1), opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 2.4s cubic-bezier(0.16, 0.84, 0.24, 1), opacity 2.1s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform, opacity;
 }
 .slide-left { transform: translateX(-70px); }
@@ -397,7 +397,7 @@ section { padding: 34px 20px; }
 }
 
 .couple-anim.slide-left, .couple-anim.slide-right {
-  transition: transform 1.6s cubic-bezier(0.16, 0.84, 0.24, 1), opacity 1.3s ease;
+  transition: transform 2.6s cubic-bezier(0.16, 0.84, 0.24, 1), opacity 2.2s ease;
 }
 
 .hero-img { width: 100%; height: 390px; object-fit: cover; object-position: center 15%; display: block; }
@@ -512,7 +512,7 @@ section { padding: 34px 20px; }
 .polaroid.zoom-in {
   opacity: 0;
   transform: rotate(var(--rot, 0deg)) scale(0.58);
-  transition: transform 1.25s cubic-bezier(0.18, 0.82, 0.24, 1), opacity 1.05s ease;
+  transition: transform 2.3s cubic-bezier(0.16, 0.84, 0.24, 1), opacity 1.9s ease;
 }
 .polaroid.zoom-in.in {
   opacity: 1;
@@ -568,7 +568,7 @@ input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; 
 
 <div class="frame">
 <header id="sec-cover">
-    <img class="hero-img" id="heroImg" referrerpolicy="no-referrer" src="foto-cover.jpg" alt="Foto cover" />
+    <img class="hero-img fade-in" id="heroImg" referrerpolicy="no-referrer" src="foto-cover.jpg" alt="Foto cover" />
     <div class="hero-info fade-in">
       <p class="muted fade-in">The Wedding Of</p>
       <h2 class="serif zoom-in" id="heroTitle"></h2>
@@ -586,7 +586,7 @@ input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; 
       “Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu...”
       <div style="margin-top:6px; font-weight:600; color:var(--ink);">(QS. Ar-Rum: 21)</div>
     </div>
-    <div class="strip">
+    <div class="strip fade-in">
       <div class="strip-track" id="stripTrack"></div>
     </div>
   </header>
@@ -708,14 +708,14 @@ const INVITE_BASE_URL = "https://auvidamemory1.github.io/sederhana/";
 const THEME_INDEX = {
   hijau: { aliases: ["hijau", "green", "olive", "sage", "hijauzaitun", "hijausage", "hijaumuda"], shape: "shape-leaf", pageBg: "#e7edd6" },
   pink: { aliases: ["pink", "rose", "dustyrose", "merahmuda"], shape: "shape-leaf", pageBg: "#f5e1e8" },
-  coklat: { aliases: ["coklat", "cokelat", "brown", "warmbrown"], shape: "shape-ribbon", pageBg: "#ede8e6" },
-  birumuda: { aliases: ["birumuda", "sky", "skybreeze", "birulangit", "lightblue"], shape: "shape-spark", pageBg: "#dfecf6" },
-  birutua: { aliases: ["birutua", "navy", "slate", "biru", "darkblue"], shape: "shape-spark", pageBg: "#e2e7f0" },
-  kuning: { aliases: ["kuning", "yellow", "gold", "emas", "mustard"], shape: "shape-spark", pageBg: "#f0ede3" },
-  ungu: { aliases: ["ungu", "purple", "lavender", "lavendermist"], shape: "shape-spark", pageBg: "#eee5ec" },
-  abu: { aliases: ["abu", "abuabu", "gray", "grey", "abuminimalis"], shape: "shape-ribbon", pageBg: "#e8eaea" },
-  merah: { aliases: ["merah", "red", "maroon", "burgundy", "merahanggur"], shape: "shape-ribbon", pageBg: "#f0e2e5" },
-  cream: { aliases: ["cream", "krem", "champagne", "ivory", "beige"], shape: "shape-spark", pageBg: "#f6efe4" }
+  coklat: { aliases: ["coklat", "cokelat", "brown", "warmbrown"], shape: "shape-leaf", pageBg: "#ede8e6" },
+  birumuda: { aliases: ["birumuda", "sky", "skybreeze", "birulangit", "lightblue"], shape: "shape-leaf", pageBg: "#dfecf6" },
+  birutua: { aliases: ["birutua", "navy", "slate", "biru", "darkblue"], shape: "shape-leaf", pageBg: "#e2e7f0" },
+  kuning: { aliases: ["kuning", "yellow", "gold", "emas", "mustard"], shape: "shape-leaf", pageBg: "#f0ede3" },
+  ungu: { aliases: ["ungu", "purple", "lavender", "lavendermist"], shape: "shape-leaf", pageBg: "#eee5ec" },
+  abu: { aliases: ["abu", "abuabu", "gray", "grey", "abuminimalis"], shape: "shape-leaf", pageBg: "#e8eaea" },
+  merah: { aliases: ["merah", "red", "maroon", "burgundy", "merahanggur"], shape: "shape-leaf", pageBg: "#f0e2e5" },
+  cream: { aliases: ["cream", "krem", "champagne", "ivory", "beige"], shape: "shape-leaf", pageBg: "#f6efe4" }
 };
 
 const MUSIC_LIBRARY = {
@@ -856,7 +856,7 @@ document.getElementById("openBtn").addEventListener("click", () => {
   coverEl.classList.add("is-closing");
   setTimeout(() => {
     coverEl.classList.add("hide");
-    heroAnims.forEach((el, idx) => setTimeout(() => el.classList.add("in"), idx * 140));
+    heroAnims.forEach((el, idx) => setTimeout(() => el.classList.add("in"), idx * 240));
   }, 550);
   setMusic(true);
 });
