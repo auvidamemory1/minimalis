@@ -531,27 +531,6 @@ input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; 
 .nav a:hover { color: var(--accent); }
 .music-btn { position: fixed; right: max(14px, calc(50% - 216px)); bottom: 58px; z-index: 60; width: 42px; height: 42px; border: 1px solid var(--gold); border-radius: 999px; background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%); color: var(--accent-ink); display: inline-flex; align-items: center; justify-content: center; padding: 0; box-shadow: 0 6px 18px var(--accent-soft); cursor: pointer; }
 .music-btn svg { width: 18px; height: 18px; display: block; fill: currentColor; }
-
-@keyframes gallery-float-card {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--base-rot, 0deg)); }
-  50% { transform: translate3d(0, -6px, 0) rotate(calc(var(--base-rot, 0deg) + 1.4deg)); }
-}
-.gal-polaroid-board .polaroid {
-  animation: gallery-float-card 5.5s ease-in-out infinite;
-  will-change: transform;
-}
-.gal-polaroid-board .polaroid.p1 { --base-rot: -1.5deg; animation-delay: 0s; }
-.gal-polaroid-board .polaroid.p2 { --base-rot: -3.2deg; animation-delay: -1.1s; }
-.gal-polaroid-board .polaroid.p3 { --base-rot: 2.8deg; animation-delay: -2.2s; }
-.gal-polaroid-board .polaroid.p4 { --base-rot: 2.1deg; animation-delay: -3.3s; }
-.gal-polaroid-board .polaroid.p5 { --base-rot: -2.6deg; animation-delay: -4.4s; }
-.gal img {
-  animation: gallery-float-card 5.8s ease-in-out infinite;
-  --base-rot: 0deg;
-  will-change: transform;
-}
-.gal img:nth-child(even) { animation-delay: -2.4s; }
-
 </style>
 </head>
 <body class="data-loading">
@@ -863,17 +842,27 @@ document.getElementById("openBtn").addEventListener("click", () => {
 });
 musicBtn.addEventListener("click", () => setMusic(!playing));
 
-const slideEls = document.querySelectorAll("section " + ANIM_SELECTOR.split(", ").join(", section ") + ", footer.zoom-in");
+let animObs = null;
 if ("IntersectionObserver" in window) {
-  const obs = new IntersectionObserver((entries) => {
+  animObs = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
       entry.target.classList.add("in");
-      obs.unobserve(entry.target);
+      animObs.unobserve(entry.target);
     });
   }, { threshold: 0.08, rootMargin: "0px 0px -16px 0px" });
-  slideEls.forEach((el) => obs.observe(el));
-} else slideEls.forEach((el) => el.classList.add("in"));
+}
+
+const observeAnims = (root = document) => {
+  const els = root.querySelectorAll(ANIM_SELECTOR);
+  els.forEach((el) => {
+    if (el.closest("#sec-cover") || el.classList.contains("in")) return;
+    if (animObs) animObs.observe(el);
+    else el.classList.add("in");
+  });
+};
+
+observeAnims(document);
 
 document.querySelectorAll(".nav a").forEach((link) => {
   link.addEventListener("click", (e) => {
@@ -984,18 +973,9 @@ const parseIndoDate = (dateStr, timeStr) => {
 };
 const extractAccountNo = (bankStr) => { const m = String(bankStr || "").match(/\d{5,}/); return m ? m[0] : ""; };
 
-const DEFAULT_GALLERY_PHOTOS = [
-  "foto-cover.jpg",
-  "lisa.jpg",
-  "jungkook.jpg",
-  "foto-1.jpg",
-  "foto-2.jpg"
-];
-
 const renderGallery = (rawUrls) => {
   const container = document.getElementById("galleryContainer");
-  if (!container) return;
-  if (!rawUrls || !rawUrls.length) rawUrls = DEFAULT_GALLERY_PHOTOS;
+  if (!container || !rawUrls.length) return;
   const urls = rawUrls.slice(0, 5);
   if (urls.length === 5) {
     const decos = [
@@ -1007,16 +987,17 @@ const renderGallery = (rawUrls) => {
     ];
     const anims = ["zoom-out", "slide-left", "slide-right", "zoom-in", "fade-in"];
     container.innerHTML = `<div class="gal-polaroid-board" id="galleryGrid">${urls.map((u, i) => `
-      <div class="polaroid p${i + 1} ${anims[i]} in">${decos[i]}<img referrerpolicy="no-referrer" src="${driveToImg(u, `foto-${i + 1}.jpg`)}" alt="Galeri ${i + 1}" /></div>
+      <div class="polaroid p${i + 1} ${anims[i]}">${decos[i]}<img referrerpolicy="no-referrer" src="${driveToImg(u, `foto-${i + 1}.jpg`)}" alt="Galeri ${i + 1}" /></div>
     `).join("")}</div>`;
     container.querySelectorAll("img").forEach((imgEl, idx) => attachDriveFallback(imgEl, urls[idx], `foto-${idx + 1}.jpg`));
   } else {
     container.innerHTML = `<div class="gal" id="galleryGrid">${urls.map((u, i) => {
       const isFull = urls.length === 1 || (urls.length === 3 && i === 0);
-      return `<img referrerpolicy="no-referrer" class="${isFull ? "full " : ""}zoom-in in" src="${driveToImg(u, `foto-${i + 1}.jpg`)}" alt="Galeri ${i + 1}" />`;
+      return `<img referrerpolicy="no-referrer" class="${isFull ? "full " : ""}zoom-in" src="${driveToImg(u, `foto-${i + 1}.jpg`)}" alt="Galeri ${i + 1}" />`;
     }).join("")}</div>`;
     container.querySelectorAll("img").forEach((imgEl, idx) => attachDriveFallback(imgEl, urls[idx], `foto-${idx + 1}.jpg`));
   }
+  observeAnims(container);
 };
 
 const applyDataToDom = (data) => {
@@ -1024,11 +1005,6 @@ const applyDataToDom = (data) => {
   if (!themeParam && data.tema) {
     const resolved = resolveThemeKey(data.tema);
     if (resolved) applyTheme(resolved);
-  }
-  if (!document.getElementById("coverTitle").innerHTML && !data.coverTitle) {
-    const defHtml = "Lisa<br>&amp;<br>Jungkook";
-    document.getElementById("coverTitle").innerHTML = defHtml;
-    document.getElementById("heroTitle").innerHTML = defHtml;
   }
   if (data.coverTitle) {
     document.title = `The Wedding Of ${data.coverTitle.replace(/\s+(?:dan|&|and)\s+/i, " & ")}`;
@@ -1191,18 +1167,6 @@ async function loadSpreadsheetData() {
     hidePreloader();
   }
 }
-const initDefaultGallery = () => {
-  const stripTrack = document.getElementById("stripTrack");
-  if (stripTrack && !stripTrack.children.length) {
-    const imgs = DEFAULT_GALLERY_PHOTOS;
-    stripTrack.innerHTML = [...imgs, ...imgs].map((src, i) => `<img referrerpolicy="no-referrer" src="${src}" alt="Strip ${(i % imgs.length) + 1}" />`).join("");
-  }
-  const galleryContainer = document.getElementById("galleryContainer");
-  if (galleryContainer && !galleryContainer.children.length) {
-    renderGallery(DEFAULT_GALLERY_PHOTOS);
-  }
-};
-initDefaultGallery();
 loadSpreadsheetData();
 
 const WISH_STORAGE_KEY = "wedding_rsvp_wishes_v1";
