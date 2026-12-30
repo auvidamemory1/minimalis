@@ -552,7 +552,7 @@ input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; 
 
 <div class="frame">
 <header id="sec-cover">
-    <img class="hero-img zoom-out" id="heroImg" referrerpolicy="no-referrer" src="foto-cover.jpg" alt="Foto cover" />
+    <img class="hero-img" id="heroImg" referrerpolicy="no-referrer" src="foto-cover.jpg" alt="Foto cover" />
     <div class="hero-info fade-in">
       <p class="muted fade-in">The Wedding Of</p>
       <h2 class="serif zoom-in" id="heroTitle"></h2>
@@ -570,7 +570,7 @@ input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; 
       “Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu...”
       <div style="margin-top:6px; font-weight:600; color:var(--ink);">(QS. Ar-Rum: 21)</div>
     </div>
-    <div class="strip zoom-in">
+    <div class="strip">
       <div class="strip-track" id="stripTrack"></div>
     </div>
   </header>
@@ -985,9 +985,8 @@ const renderGallery = (rawUrls) => {
       '<span class="deco-tack"></span>',
       '<span class="deco-pin"></span>'
     ];
-    const anims = ["zoom-out", "slide-left", "slide-right", "zoom-in", "fade-in"];
     container.innerHTML = `<div class="gal-polaroid-board" id="galleryGrid">${urls.map((u, i) => `
-      <div class="polaroid p${i + 1} ${anims[i]}">${decos[i]}<img referrerpolicy="no-referrer" src="${driveToImg(u, `foto-${i + 1}.jpg`)}" alt="Galeri ${i + 1}" /></div>
+      <div class="polaroid p${i + 1} zoom-in">${decos[i]}<img referrerpolicy="no-referrer" src="${driveToImg(u, `foto-${i + 1}.jpg`)}" alt="Galeri ${i + 1}" /></div>
     `).join("")}</div>`;
     container.querySelectorAll("img").forEach((imgEl, idx) => attachDriveFallback(imgEl, urls[idx], `foto-${idx + 1}.jpg`));
   } else {
