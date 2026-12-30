@@ -63,9 +63,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
+:root {
+  --heart-stroke: #3f4c1c;
+}
 :root,
 :root[data-theme="hijau"], body[data-theme="hijau"] {
-  --floral-accent-filter: brightness(0) saturate(100%) invert(24%) sepia(48%) saturate(980%) hue-rotate(48deg) brightness(62%) contrast(120%);
+  --floral-accent-filter: grayscale(1) contrast(1.35) brightness(0.62) sepia(1) hue-rotate(42deg) saturate(3.2) brightness(0.72);
   --outer-bg: linear-gradient(155deg, #ecefdc 0%, #d8deb8 52%, #c3cd95 100%);
   --frame-bg: linear-gradient(180deg, #fbfcf7 0%, #f1f5e6 52%, #e7edd6 100%);
   --card-bg: linear-gradient(165deg, #ffffff 0%, #fbfcf7 60%, #f0f4e5 100%);
@@ -73,7 +76,7 @@
   --bg: #f4f7ec; --paper: #fdfffb; --card: #f8faf2;
   --ink: #222910; --muted: #525e33; --line: rgba(92, 110, 44, 0.2);
   --accent: #5c6e2c; --accent-dark: #3f4c1c; --accent-soft: rgba(92, 110, 44, 0.22);
-  --accent-ink: #fdfffb; --gold: #9eab6d; --leaf-main: #6b8247;
+  --accent-ink: #fdfffb; --gold: #9eab6d; --heart-stroke: #3f4c1c; --leaf-main: #6b8247;
   --leaf-soft: #a2b584; --petal-main: #f3f7e8; --petal-tint: #d7e2bc; --page-bg: #e7edd6;
   --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath fill='%235c6e2c' fill-opacity='0.13' d='M12 15.6c-1.8-2.2-5-1.5-5 1.3 0 2.1 2.7 4 5 5.6 2.3-1.6 5-3.5 5-5.6 0-2.8-3.2-3.5-5-1.3z'/%3E%3Cpath fill='%235c6e2c' fill-opacity='0.09' d='M36 39.6c-1.5-1.8-4.2-1.2-4.2 1.1 0 1.8 2.2 3.3 4.2 4.6 2-1.3 4.2-2.8 4.2-4.6 0-2.3-2.7-2.9-4.2-1.1z'/%3E%3Ccircle cx='36' cy='14' r='1.1' fill='%235c6e2c' fill-opacity='0.11'/%3E%3Ccircle cx='12' cy='38' r='1.1' fill='%235c6e2c' fill-opacity='0.11'/%3E%3C/svg%3E");
   --pattern-size: 48px 48px;
@@ -84,7 +87,7 @@
 }
 
 :root[data-theme="pink"], body[data-theme="pink"] {
-  --floral-accent-filter: brightness(0) saturate(100%) invert(20%) sepia(62%) saturate(1420%) hue-rotate(306deg) brightness(64%) contrast(120%);
+  --floral-accent-filter: grayscale(1) contrast(1.35) brightness(0.62) sepia(1) hue-rotate(302deg) saturate(3.6) brightness(0.74);
   --outer-bg: linear-gradient(155deg, #f8e6ec 0%, #eed0da 52%, #e3b8c7 100%);
   --frame-bg: linear-gradient(180deg, #fff9fb 0%, #faedf1 52%, #f5e1e8 100%);
   --card-bg: linear-gradient(165deg, #ffffff 0%, #fff8fa 60%, #faecf0 100%);
@@ -92,7 +95,7 @@
   --bg: #fdf2f6; --paper: #fffdfd; --card: #fcf4f7;
   --ink: #2f1b22; --muted: #6b4b56; --line: rgba(150, 75, 101, 0.2);
   --accent: #964b65; --accent-dark: #703349; --accent-soft: rgba(150, 75, 101, 0.22);
-  --accent-ink: #fffdfd; --gold: #cf96aa; --leaf-main: #7e9286;
+  --accent-ink: #fffdfd; --gold: #cf96aa; --heart-stroke: #7d354e; --leaf-main: #7e9286;
   --leaf-soft: #b2c2b8; --petal-main: #fdebf1; --petal-tint: #ecc7d4; --page-bg: #f5e1e8;
   --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath fill='%23964b65' fill-opacity='0.13' d='M12 15.6c-1.8-2.2-5-1.5-5 1.3 0 2.1 2.7 4 5 5.6 2.3-1.6 5-3.5 5-5.6 0-2.8-3.2-3.5-5-1.3z'/%3E%3Cpath fill='%23964b65' fill-opacity='0.09' d='M36 39.6c-1.5-1.8-4.2-1.2-4.2 1.1 0 1.8 2.2 3.3 4.2 4.6 2-1.3 4.2-2.8 4.2-4.6 0-2.3-2.7-2.9-4.2-1.1z'/%3E%3Ccircle cx='36' cy='14' r='1.1' fill='%23964b65' fill-opacity='0.11'/%3E%3Ccircle cx='12' cy='38' r='1.1' fill='%23964b65' fill-opacity='0.11'/%3E%3C/svg%3E");
   --pattern-size: 48px 48px;
@@ -103,7 +106,7 @@
 }
 
 :root[data-theme="coklat"], body[data-theme="coklat"] {
-  --floral-accent-filter: brightness(0) saturate(100%) invert(22%) sepia(42%) saturate(880%) hue-rotate(342deg) brightness(62%) contrast(120%);
+  --floral-accent-filter: grayscale(1) contrast(1.35) brightness(0.62) sepia(1) hue-rotate(338deg) saturate(2.5) brightness(0.72);
   --outer-bg: linear-gradient(155deg, #eeeae7 0%, #e0d7d2 52%, #d2c4bc 100%);
   --frame-bg: linear-gradient(180deg, #f9f8f8 0%, #f3f0ef 52%, #ede8e6 100%);
   --card-bg: linear-gradient(165deg, #ffffff 0%, #f8f7f7 60%, #f1eeec 100%);
@@ -111,7 +114,7 @@
   --bg: #f3f0ef; --paper: #fcfcfc; --card: #f7f6f5;
   --ink: #302721; --muted: #6f5d53; --line: rgba(121, 97, 83, 0.2);
   --accent: #755b4c; --accent-dark: #544136; --accent-soft: rgba(117, 91, 76, 0.22);
-  --accent-ink: #ffffff; --gold: #ad9a8f; --leaf-main: #89776c;
+  --accent-ink: #ffffff; --gold: #ad9a8f; --heart-stroke: #5c4336; --leaf-main: #89776c;
   --leaf-soft: #b6aba5; --petal-main: #f2efed; --petal-tint: #e0d7d2; --page-bg: #ede8e6;
   --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath fill='%23755b4c' fill-opacity='0.13' d='M12 15.6c-1.8-2.2-5-1.5-5 1.3 0 2.1 2.7 4 5 5.6 2.3-1.6 5-3.5 5-5.6 0-2.8-3.2-3.5-5-1.3z'/%3E%3Cpath fill='%23755b4c' fill-opacity='0.09' d='M36 39.6c-1.5-1.8-4.2-1.2-4.2 1.1 0 1.8 2.2 3.3 4.2 4.6 2-1.3 4.2-2.8 4.2-4.6 0-2.3-2.7-2.9-4.2-1.1z'/%3E%3Ccircle cx='36' cy='14' r='1.1' fill='%23755b4c' fill-opacity='0.11'/%3E%3Ccircle cx='12' cy='38' r='1.1' fill='%23755b4c' fill-opacity='0.11'/%3E%3C/svg%3E");
   --pattern-size: 48px 48px;
@@ -122,7 +125,7 @@
 }
 
 :root[data-theme="birumuda"], body[data-theme="birumuda"] {
-  --floral-accent-filter: brightness(0) saturate(100%) invert(24%) sepia(44%) saturate(1100%) hue-rotate(168deg) brightness(64%) contrast(118%);
+  --floral-accent-filter: grayscale(1) contrast(1.35) brightness(0.62) sepia(1) hue-rotate(166deg) saturate(3.2) brightness(0.74);
   --outer-bg: linear-gradient(155deg, #e5eff6 0%, #d1e2ee 52%, #bdd5e6 100%);
   --frame-bg: linear-gradient(180deg, #f8fbfe 0%, #ecf4fa 52%, #dfecf6 100%);
   --card-bg: linear-gradient(165deg, #ffffff 0%, #f9fcff 60%, #edf5fb 100%);
@@ -130,7 +133,7 @@
   --bg: #eef5fa; --paper: #fcfefe; --card: #f4f9fc;
   --ink: #1d2933; --muted: #496073; --line: rgba(72, 111, 140, 0.2);
   --accent: #486f8c; --accent-dark: #325066; --accent-soft: rgba(72, 111, 140, 0.22);
-  --accent-ink: #fcfefe; --gold: #96b7cf; --leaf-main: #6a8d7e;
+  --accent-ink: #fcfefe; --gold: #96b7cf; --heart-stroke: #325673; --leaf-main: #6a8d7e;
   --leaf-soft: #9eb9ad; --petal-main: #edf5fb; --petal-tint: #cce0ef; --page-bg: #dfecf6;
   --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath fill='%23486f8c' fill-opacity='0.13' d='M12 15.6c-1.8-2.2-5-1.5-5 1.3 0 2.1 2.7 4 5 5.6 2.3-1.6 5-3.5 5-5.6 0-2.8-3.2-3.5-5-1.3z'/%3E%3Cpath fill='%23486f8c' fill-opacity='0.09' d='M36 39.6c-1.5-1.8-4.2-1.2-4.2 1.1 0 1.8 2.2 3.3 4.2 4.6 2-1.3 4.2-2.8 4.2-4.6 0-2.3-2.7-2.9-4.2-1.1z'/%3E%3Ccircle cx='36' cy='14' r='1.1' fill='%23486f8c' fill-opacity='0.11'/%3E%3Ccircle cx='12' cy='38' r='1.1' fill='%23486f8c' fill-opacity='0.11'/%3E%3C/svg%3E");
   --pattern-size: 48px 48px;
@@ -141,7 +144,7 @@
 }
 
 :root[data-theme="birutua"], body[data-theme="birutua"] {
-  --floral-accent-filter: brightness(0) saturate(100%) invert(16%) sepia(62%) saturate(1520%) hue-rotate(196deg) brightness(58%) contrast(122%);
+  --floral-accent-filter: grayscale(1) contrast(1.35) brightness(0.62) sepia(1) hue-rotate(192deg) saturate(3.8) brightness(0.68);
   --outer-bg: linear-gradient(155deg, #e5e8f1 0%, #ccd3e6 52%, #b1bedc 100%);
   --frame-bg: linear-gradient(180deg, #f7f8fa 0%, #edeff5 52%, #e2e7f0 100%);
   --card-bg: linear-gradient(165deg, #ffffff 0%, #f6f7f9 60%, #eaedf3 100%);
@@ -149,7 +152,7 @@
   --bg: #edeff5; --paper: #fbfcfc; --card: #f4f5f8;
   --ink: #1a2338; --muted: #46567c; --line: rgba(65, 87, 139, 0.2);
   --accent: #395189; --accent-dark: #273962; --accent-soft: rgba(57, 81, 137, 0.22);
-  --accent-ink: #ffffff; --gold: #8193bb; --leaf-main: #5e6f97;
+  --accent-ink: #ffffff; --gold: #8193bb; --heart-stroke: #253966; --leaf-main: #5e6f97;
   --leaf-soft: #9ca7bf; --petal-main: #ebeef4; --petal-tint: #ccd3e6; --page-bg: #e2e7f0;
   --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath fill='%23395189' fill-opacity='0.13' d='M12 15.6c-1.8-2.2-5-1.5-5 1.3 0 2.1 2.7 4 5 5.6 2.3-1.6 5-3.5 5-5.6 0-2.8-3.2-3.5-5-1.3z'/%3E%3Cpath fill='%23395189' fill-opacity='0.09' d='M36 39.6c-1.5-1.8-4.2-1.2-4.2 1.1 0 1.8 2.2 3.3 4.2 4.6 2-1.3 4.2-2.8 4.2-4.6 0-2.3-2.7-2.9-4.2-1.1z'/%3E%3Ccircle cx='36' cy='14' r='1.1' fill='%23395189' fill-opacity='0.11'/%3E%3Ccircle cx='12' cy='38' r='1.1' fill='%23395189' fill-opacity='0.11'/%3E%3C/svg%3E");
   --pattern-size: 48px 48px;
@@ -160,7 +163,7 @@
 }
 
 :root[data-theme="kuning"], body[data-theme="kuning"] {
-  --floral-accent-filter: brightness(0) saturate(100%) invert(32%) sepia(62%) saturate(1020%) hue-rotate(14deg) brightness(68%) contrast(118%);
+  --floral-accent-filter: grayscale(1) contrast(1.35) brightness(0.62) sepia(1) hue-rotate(10deg) saturate(3.4) brightness(0.80);
   --outer-bg: linear-gradient(155deg, #f0eee5 0%, #e5dfcc 52%, #dbd2b3 100%);
   --frame-bg: linear-gradient(180deg, #faf9f7 0%, #f5f3ed 52%, #f0ede3 100%);
   --card-bg: linear-gradient(165deg, #ffffff 0%, #f9f8f6 60%, #f3f1ea 100%);
@@ -168,7 +171,7 @@
   --bg: #f5f3ed; --paper: #fcfcfb; --card: #f8f7f4;
   --ink: #37301b; --muted: #7a6e48; --line: rgba(137, 121, 67, 0.2);
   --accent: #86753c; --accent-dark: #615429; --accent-soft: rgba(134, 117, 60, 0.22);
-  --accent-ink: #ffffff; --gold: #b9ad83; --leaf-main: #958960;
+  --accent-ink: #ffffff; --gold: #b9ad83; --heart-stroke: #6b5a24; --leaf-main: #958960;
   --leaf-soft: #beb69d; --petal-main: #f4f2eb; --petal-tint: #e5dfcc; --page-bg: #f0ede3;
   --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath fill='%2386753c' fill-opacity='0.13' d='M12 15.6c-1.8-2.2-5-1.5-5 1.3 0 2.1 2.7 4 5 5.6 2.3-1.6 5-3.5 5-5.6 0-2.8-3.2-3.5-5-1.3z'/%3E%3Cpath fill='%2386753c' fill-opacity='0.09' d='M36 39.6c-1.5-1.8-4.2-1.2-4.2 1.1 0 1.8 2.2 3.3 4.2 4.6 2-1.3 4.2-2.8 4.2-4.6 0-2.3-2.7-2.9-4.2-1.1z'/%3E%3Ccircle cx='36' cy='14' r='1.1' fill='%2386753c' fill-opacity='0.11'/%3E%3Ccircle cx='12' cy='38' r='1.1' fill='%2386753c' fill-opacity='0.11'/%3E%3C/svg%3E");
   --pattern-size: 48px 48px;
@@ -179,7 +182,7 @@
 }
 
 :root[data-theme="ungu"], body[data-theme="ungu"] {
-  --floral-accent-filter: brightness(0) saturate(100%) invert(18%) sepia(58%) saturate(1340%) hue-rotate(266deg) brightness(62%) contrast(120%);
+  --floral-accent-filter: grayscale(1) contrast(1.35) brightness(0.62) sepia(1) hue-rotate(262deg) saturate(3.5) brightness(0.72);
   --outer-bg: linear-gradient(155deg, #eee7ed 0%, #e1d0de 52%, #d5b9cf 100%);
   --frame-bg: linear-gradient(180deg, #faf8f9 0%, #f3eff2 52%, #eee5ec 100%);
   --card-bg: linear-gradient(165deg, #ffffff 0%, #f8f6f8 60%, #f1ecf0 100%);
@@ -187,7 +190,7 @@
   --bg: #f3eff2; --paper: #fcfcfc; --card: #f7f5f7;
   --ink: #321f2e; --muted: #72506b; --line: rgba(126, 78, 116, 0.2);
   --accent: #7a4870; --accent-dark: #583250; --accent-soft: rgba(122, 72, 112, 0.22);
-  --accent-ink: #ffffff; --gold: #b08ca9; --leaf-main: #8c6885;
+  --accent-ink: #ffffff; --gold: #b08ca9; --heart-stroke: #5c3053; --leaf-main: #8c6885;
   --leaf-soft: #b8a2b4; --petal-main: #f3edf1; --petal-tint: #e1d0de; --page-bg: #eee5ec;
   --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath fill='%237a4870' fill-opacity='0.13' d='M12 15.6c-1.8-2.2-5-1.5-5 1.3 0 2.1 2.7 4 5 5.6 2.3-1.6 5-3.5 5-5.6 0-2.8-3.2-3.5-5-1.3z'/%3E%3Cpath fill='%237a4870' fill-opacity='0.09' d='M36 39.6c-1.5-1.8-4.2-1.2-4.2 1.1 0 1.8 2.2 3.3 4.2 4.6 2-1.3 4.2-2.8 4.2-4.6 0-2.3-2.7-2.9-4.2-1.1z'/%3E%3Ccircle cx='36' cy='14' r='1.1' fill='%237a4870' fill-opacity='0.11'/%3E%3Ccircle cx='12' cy='38' r='1.1' fill='%237a4870' fill-opacity='0.11'/%3E%3C/svg%3E");
   --pattern-size: 48px 48px;
@@ -198,7 +201,7 @@
 }
 
 :root[data-theme="abu"], body[data-theme="abu"] {
-  --floral-accent-filter: brightness(0) saturate(100%) invert(22%) sepia(10%) saturate(460%) hue-rotate(160deg) brightness(66%) contrast(118%);
+  --floral-accent-filter: grayscale(1) contrast(1.35) brightness(0.62) sepia(1) hue-rotate(160deg) saturate(0.5) brightness(0.76);
   --outer-bg: linear-gradient(155deg, #eaebec 0%, #d7d9db 52%, #c4c8ca 100%);
   --frame-bg: linear-gradient(180deg, #f8f9f9 0%, #f0f1f2 52%, #e8eaea 100%);
   --card-bg: linear-gradient(165deg, #ffffff 0%, #f7f7f8 60%, #eeefef 100%);
@@ -206,7 +209,7 @@
   --bg: #f0f1f2; --paper: #fcfcfc; --card: #f6f6f6;
   --ink: #272a2b; --muted: #5d6265; --line: rgba(96, 104, 108, 0.2);
   --accent: #5b6367; --accent-dark: #404649; --accent-soft: rgba(91, 99, 103, 0.22);
-  --accent-ink: #ffffff; --gold: #9aa0a2; --leaf-main: #767c7f;
+  --accent-ink: #ffffff; --gold: #9aa0a2; --heart-stroke: #434a4d; --leaf-main: #767c7f;
   --leaf-soft: #abaeb0; --petal-main: #eff0f0; --petal-tint: #d7d9db; --page-bg: #e8eaea;
   --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath fill='%235b6367' fill-opacity='0.13' d='M12 15.6c-1.8-2.2-5-1.5-5 1.3 0 2.1 2.7 4 5 5.6 2.3-1.6 5-3.5 5-5.6 0-2.8-3.2-3.5-5-1.3z'/%3E%3Cpath fill='%235b6367' fill-opacity='0.09' d='M36 39.6c-1.5-1.8-4.2-1.2-4.2 1.1 0 1.8 2.2 3.3 4.2 4.6 2-1.3 4.2-2.8 4.2-4.6 0-2.3-2.7-2.9-4.2-1.1z'/%3E%3Ccircle cx='36' cy='14' r='1.1' fill='%235b6367' fill-opacity='0.11'/%3E%3Ccircle cx='12' cy='38' r='1.1' fill='%235b6367' fill-opacity='0.11'/%3E%3C/svg%3E");
   --pattern-size: 48px 48px;
@@ -217,7 +220,7 @@
 }
 
 :root[data-theme="merah"], body[data-theme="merah"] {
-  --floral-accent-filter: brightness(0) saturate(100%) invert(14%) sepia(78%) saturate(1900%) hue-rotate(322deg) brightness(56%) contrast(124%);
+  --floral-accent-filter: grayscale(1) contrast(1.35) brightness(0.62) sepia(1) hue-rotate(316deg) saturate(4.6) brightness(0.68);
   --outer-bg: linear-gradient(155deg, #f1e5e7 0%, #e6ccd1 52%, #dcb1ba 100%);
   --frame-bg: linear-gradient(180deg, #faf7f8 0%, #f5edef 52%, #f0e2e5 100%);
   --card-bg: linear-gradient(165deg, #ffffff 0%, #f9f6f6 60%, #f3eaec 100%);
@@ -225,7 +228,7 @@
   --bg: #f5edef; --paper: #fcfbfc; --card: #f8f4f5;
   --ink: #381a20; --muted: #7c4651; --line: rgba(139, 65, 80, 0.2);
   --accent: #893949; --accent-dark: #622733; --accent-soft: rgba(137, 57, 73, 0.22);
-  --accent-ink: #ffffff; --gold: #bb818d; --leaf-main: #975e69;
+  --accent-ink: #ffffff; --gold: #bb818d; --heart-stroke: #6e1d2e; --leaf-main: #975e69;
   --leaf-soft: #bf9ca3; --petal-main: #f4ebed; --petal-tint: #e6ccd1; --page-bg: #f0e2e5;
   --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath fill='%23893949' fill-opacity='0.13' d='M12 15.6c-1.8-2.2-5-1.5-5 1.3 0 2.1 2.7 4 5 5.6 2.3-1.6 5-3.5 5-5.6 0-2.8-3.2-3.5-5-1.3z'/%3E%3Cpath fill='%23893949' fill-opacity='0.09' d='M36 39.6c-1.5-1.8-4.2-1.2-4.2 1.1 0 1.8 2.2 3.3 4.2 4.6 2-1.3 4.2-2.8 4.2-4.6 0-2.3-2.7-2.9-4.2-1.1z'/%3E%3Ccircle cx='36' cy='14' r='1.1' fill='%23893949' fill-opacity='0.11'/%3E%3Ccircle cx='12' cy='38' r='1.1' fill='%23893949' fill-opacity='0.11'/%3E%3C/svg%3E");
   --pattern-size: 48px 48px;
@@ -236,7 +239,7 @@
 }
 
 :root[data-theme="cream"], body[data-theme="cream"] {
-  --floral-accent-filter: brightness(0) saturate(100%) invert(36%) sepia(52%) saturate(880%) hue-rotate(358deg) brightness(72%) contrast(116%);
+  --floral-accent-filter: grayscale(1) contrast(1.35) brightness(0.62) sepia(1) hue-rotate(356deg) saturate(2.8) brightness(0.82);
   --outer-bg: linear-gradient(155deg, #fbf7f0 0%, #f4ece0 52%, #eadcc8 100%);
   --frame-bg: linear-gradient(180deg, #fffefb 0%, #fbf7f1 52%, #f6efe4 100%);
   --card-bg: linear-gradient(165deg, #ffffff 0%, #fffdf9 60%, #faf4ea 100%);
@@ -244,7 +247,7 @@
   --bg: #faf6ef; --paper: #ffffff; --card: #fdfaf5;
   --ink: #4a3826; --muted: #826a52; --line: rgba(168, 126, 76, 0.22);
   --accent: #b6874e; --accent-dark: #936835; --accent-soft: rgba(182, 135, 78, 0.22);
-  --accent-ink: #ffffff; --gold: #d9bc92; --leaf-main: #b7a488;
+  --accent-ink: #ffffff; --gold: #d9bc92; --heart-stroke: #8c612f; --leaf-main: #b7a488;
   --leaf-soft: #d7cab6; --petal-main: #fffaf2; --petal-tint: #f2e5d2; --page-bg: #f6efe4;
   --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath fill='%23b6874e' fill-opacity='0.13' d='M12 15.6c-1.8-2.2-5-1.5-5 1.3 0 2.1 2.7 4 5 5.6 2.3-1.6 5-3.5 5-5.6 0-2.8-3.2-3.5-5-1.3z'/%3E%3Cpath fill='%23b6874e' fill-opacity='0.09' d='M36 39.6c-1.5-1.8-4.2-1.2-4.2 1.1 0 1.8 2.2 3.3 4.2 4.6 2-1.3 4.2-2.8 4.2-4.6 0-2.3-2.7-2.9-4.2-1.1z'/%3E%3Ccircle cx='36' cy='14' r='1.1' fill='%23b6874e' fill-opacity='0.11'/%3E%3Ccircle cx='12' cy='38' r='1.1' fill='%23b6874e' fill-opacity='0.11'/%3E%3C/svg%3E");
   --pattern-size: 48px 48px;
@@ -430,6 +433,11 @@ section { padding: 34px 20px; }
   display: block;
   overflow: visible;
 }
+.hero-heart-stroke {
+  stroke: var(--heart-stroke, var(--accent));
+  filter: drop-shadow(0 0 3px var(--accent-soft));
+  transition: stroke 0.4s ease, filter 0.4s ease;
+}
 .hero-img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; opacity: 1; transform: none; transition: none; }
 .hero-info { text-align: center; padding: 24px 20px 10px; }
 .hero-info h2 { font-size: 38px; font-weight: 400; line-height: 1.1; color: var(--ink); }
@@ -483,7 +491,7 @@ section { padding: 34px 20px; }
   pointer-events: none;
   z-index: 6;
   mix-blend-mode: normal;
-  filter: var(--floral-accent-filter) brightness(0.42) contrast(1.28) drop-shadow(0 0 2.5px var(--gold)) drop-shadow(0 0 4.5px var(--accent));
+  filter: var(--floral-accent-filter) drop-shadow(0 0 2px var(--gold)) drop-shadow(0 0 3.5px var(--accent));
   -webkit-mask-image: none;
   mask-image: none;
   opacity: 1;
@@ -615,7 +623,7 @@ input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; 
           <g clip-path="url(#heroHeartClip)">
             <image id="heroImg" href="foto-cover.jpg" x="10" y="8" width="220" height="204" preserveAspectRatio="xMidYMid slice" />
           </g>
-          <path d="M120 206 C112 199 14 136 14 72 C14 35 42 12 72 12 C92 12 109 22 120 38 C131 22 148 12 168 12 C198 12 226 35 226 72 C226 136 128 199 120 206 Z" fill="none" stroke="var(--gold)" stroke-width="4.5" stroke-linejoin="round" />
+          <path d="M120 206 C112 199 14 136 14 72 C14 35 42 12 72 12 C92 12 109 22 120 38 C131 22 148 12 168 12 C198 12 226 35 226 72 C226 136 128 199 120 206 Z" fill="none" class="hero-heart-stroke" stroke="var(--heart-stroke, var(--accent))" stroke-width="4.8" stroke-linejoin="round" />
         </svg>
       </div>
     </div>
