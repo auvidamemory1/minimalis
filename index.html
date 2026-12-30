@@ -316,9 +316,9 @@ body.data-loading #groomParents {
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
-  mix-blend-mode: soft-light;
-  opacity: 0.34;
-  filter: saturate(0.78) contrast(0.92) brightness(1.18);
+  mix-blend-mode: multiply;
+  opacity: 0.36;
+  filter: saturate(1.0) contrast(1.0) brightness(1.06);
   pointer-events: none;
   z-index: 0;
 }
@@ -334,14 +334,28 @@ body.data-loading #groomParents {
 .preloader {
   position: fixed; inset: 0; z-index: 95;
   background-color: var(--page-bg);
-  background-image: linear-gradient(rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.58)), url("1001346131.jpg");
-  background-size: cover, cover;
-  background-position: center, center;
-  background-blend-mode: normal;
+  background-image: var(--frame-bg);
+  background-size: cover;
+  background-position: center top;
   color: var(--accent);
   display: flex; align-items: center; justify-content: center;
   font-size: 22px; letter-spacing: 8px; opacity: 1; visibility: visible;
+  isolation: isolate;
   transition: background-color 0.35s ease, opacity 0.6s ease, visibility 0.6s ease;
+}
+.preloader::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("1001346131.jpg");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.36;
+  filter: saturate(1.0) contrast(1.0) brightness(1.06);
+  pointer-events: none;
+  z-index: -1;
 }
 .preloader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
 
