@@ -482,9 +482,9 @@ section { padding: 34px 20px; }
   height: auto;
   pointer-events: none;
   z-index: 6;
-  mix-blend-mode: normal;
-  filter: var(--floral-accent-filter) opacity(var(--floral-opacity, 0.72)) drop-shadow(0 2px 6px var(--accent-soft));
-  opacity: 0.84;
+  mix-blend-mode: var(--floral-blend, multiply);
+  filter: var(--floral-filter);
+  opacity: var(--floral-opacity, 0.72);
   transition: filter 0.45s ease, opacity 0.45s ease;
 }
 @keyframes float-slow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
