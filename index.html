@@ -79,7 +79,7 @@
   --pattern-pos: 0 0;
   --radius-card: 16px;
   --frame-ring: inset 0 0 0 1px rgba(158, 171, 109, 0.35);
-  --floral-filter: hue-rotate(128deg) saturate(1.18) brightness(0.86) contrast(1.24);
+  --floral-filter: grayscale(1) sepia(0.38) hue-rotate(48deg) saturate(1.45) brightness(0.98) contrast(1.08); --floral-blend: multiply; --floral-opacity: 0.84;
 }
 
 :root[data-theme="pink"], body[data-theme="pink"] {
@@ -97,7 +97,7 @@
   --pattern-pos: 0 0;
   --radius-card: 22px;
   --frame-ring: inset 0 0 0 1px rgba(207, 150, 170, 0.35);
-  --floral-filter: hue-rotate(-14deg) saturate(1.38) brightness(0.88) contrast(1.24);
+  --floral-filter: grayscale(1) sepia(0.45) hue-rotate(295deg) saturate(1.55) brightness(1.04) contrast(1.06); --floral-blend: multiply; --floral-opacity: 0.84;
 }
 
 :root[data-theme="coklat"], body[data-theme="coklat"] {
@@ -115,7 +115,7 @@
   --pattern-pos: 0 0;
   --radius-card: 16px;
   --frame-ring: inset 0 0 0 1px rgba(117, 91, 76, 0.22);
-  --floral-filter: hue-rotate(42deg) saturate(1.18) brightness(0.84) contrast(1.26);
+  --floral-filter: grayscale(1) sepia(0.55) hue-rotate(345deg) saturate(1.25) brightness(0.96) contrast(1.08); --floral-blend: multiply; --floral-opacity: 0.84;
 }
 
 :root[data-theme="birumuda"], body[data-theme="birumuda"] {
@@ -133,7 +133,7 @@
   --pattern-pos: 0 0;
   --radius-card: 16px;
   --frame-ring: inset 0 0 0 1px rgba(150, 183, 207, 0.34);
-  --floral-filter: hue-rotate(168deg) saturate(1.18) brightness(0.88) contrast(1.24);
+  --floral-filter: grayscale(1) sepia(0.35) hue-rotate(165deg) saturate(1.45) brightness(1.02) contrast(1.06); --floral-blend: multiply; --floral-opacity: 0.84;
 }
 
 :root[data-theme="birutua"], body[data-theme="birutua"] {
@@ -151,7 +151,7 @@
   --pattern-pos: 0 0;
   --radius-card: 16px;
   --frame-ring: inset 0 0 0 1px rgba(57, 81, 137, 0.22);
-  --floral-filter: hue-rotate(242deg) saturate(1.22) brightness(0.84) contrast(1.26);
+  --floral-filter: grayscale(1) sepia(0.45) hue-rotate(185deg) saturate(1.65) brightness(0.92) contrast(1.12); --floral-blend: multiply; --floral-opacity: 0.86;
 }
 
 :root[data-theme="kuning"], body[data-theme="kuning"] {
@@ -169,7 +169,7 @@
   --pattern-pos: 0 0;
   --radius-card: 16px;
   --frame-ring: inset 0 0 0 1px rgba(134, 117, 60, 0.22);
-  --floral-filter: hue-rotate(66deg) saturate(1.24) brightness(0.86) contrast(1.24);
+  --floral-filter: grayscale(1) sepia(0.55) hue-rotate(12deg) saturate(1.55) brightness(1.06) contrast(1.06); --floral-blend: multiply; --floral-opacity: 0.84;
 }
 
 :root[data-theme="ungu"], body[data-theme="ungu"] {
@@ -187,7 +187,7 @@
   --pattern-pos: 0 0;
   --radius-card: 16px;
   --frame-ring: inset 0 0 0 1px rgba(122, 72, 112, 0.22);
-  --floral-filter: hue-rotate(332deg) saturate(1.24) brightness(0.84) contrast(1.26);
+  --floral-filter: grayscale(1) sepia(0.45) hue-rotate(255deg) saturate(1.45) brightness(0.98) contrast(1.08); --floral-blend: multiply; --floral-opacity: 0.84;
 }
 
 :root[data-theme="abu"], body[data-theme="abu"] {
@@ -205,7 +205,7 @@
   --pattern-pos: 0 0;
   --radius-card: 16px;
   --frame-ring: inset 0 0 0 1px rgba(91, 99, 103, 0.22);
-  --floral-filter: hue-rotate(220deg) saturate(0.95) brightness(0.84) contrast(1.26);
+  --floral-filter: grayscale(1) brightness(1.18) contrast(0.96); --floral-blend: multiply; --floral-opacity: 0.72;
 }
 
 :root[data-theme="merah"], body[data-theme="merah"] {
@@ -223,7 +223,7 @@
   --pattern-pos: 0 0;
   --radius-card: 16px;
   --frame-ring: inset 0 0 0 1px rgba(137, 57, 73, 0.22);
-  --floral-filter: hue-rotate(8deg) saturate(1.28) brightness(0.84) contrast(1.26);
+  --floral-filter: grayscale(1) sepia(0.55) hue-rotate(315deg) saturate(1.85) brightness(0.95) contrast(1.1); --floral-blend: multiply; --floral-opacity: 0.85;
 }
 
 :root[data-theme="cream"], body[data-theme="cream"] {
@@ -241,7 +241,7 @@
   --pattern-pos: 0 0;
   --radius-card: 18px;
   --frame-ring: inset 0 0 0 1px rgba(217, 188, 146, 0.45);
-  --floral-filter: hue-rotate(28deg) saturate(1.15) brightness(0.92) contrast(1.22);
+  --floral-filter: grayscale(1) sepia(0.42) hue-rotate(8deg) saturate(1.15) brightness(1.12) contrast(1.02); --floral-blend: multiply; --floral-opacity: 0.78;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -453,9 +453,9 @@ section { padding: 34px 20px; }
   height: auto;
   pointer-events: none;
   z-index: 6;
-  mix-blend-mode: multiply;
-  filter: var(--floral-filter) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.22));
-  opacity: 1;
+  mix-blend-mode: var(--floral-blend, multiply);
+  filter: var(--floral-filter) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.16));
+  opacity: var(--floral-opacity, 0.85);
   transition: filter 0.45s ease;
 }
 @keyframes float-slow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
