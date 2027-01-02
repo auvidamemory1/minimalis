@@ -754,8 +754,8 @@ input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; 
     </div>
 
     <div class="quote fade-in">
-      “Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu...”
-      <div style="margin-top:6px; font-weight:600; color:var(--ink);">(QS. Ar-Rum: 21)</div>
+      <span id="quoteText">“Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu...”</span>
+      <div id="quoteSource" style="margin-top:6px; font-weight:600; color:var(--ink);">(QS. Ar-Rum: 21)</div>
     </div>
     <div class="strip fade-in">
       <div class="strip-track" id="stripTrack"></div>
@@ -763,7 +763,7 @@ input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; 
   </header>
 
   <section id="sec-couple">
-    <p class="greet fade-in">Tanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara pernikahan kami.</p>
+    <p class="greet fade-in" id="greetText">Tanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara pernikahan kami.</p>
     <div class="person">
       <div class="couple-anim slide-left">
       <div class="couple-frame">
@@ -791,7 +791,7 @@ input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; 
   <section id="sec-event">
     <h2 class="title serif zoom-in">Event</h2>
     <div class="event-box slide-left">
-      <h3 class="serif fade-in">Akad</h3>
+      <h3 class="serif fade-in" id="akadTitle">Akad</h3>
       <div class="event-day zoom-in" id="akadDay">-</div>
       <div class="event-date fade-in" id="akadDate">-</div>
       <div class="event-time fade-in" id="akadTime">-</div>
@@ -799,7 +799,7 @@ input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; 
       <a class="btn btn-outline zoom-in" id="akadMapBtn" href="#" target="_blank" rel="noopener" style="display:none;">Google Map Lokasi Akad</a>
     </div>
     <div class="event-box slide-right">
-      <h3 class="serif fade-in">Resepsi</h3>
+      <h3 class="serif fade-in" id="resepsiTitle">Resepsi</h3>
       <div class="event-day zoom-in" id="resepsiDay">-</div>
       <div class="event-date fade-in" id="resepsiDate">-</div>
       <div class="event-time fade-in" id="resepsiTime">-</div>
@@ -939,6 +939,104 @@ const resolveThemeKey = (input) => {
     if (key === clean || cfg.aliases.includes(clean)) return key;
   }
   return "";
+};
+
+const RELIGION_TEXTS = {
+  islam: {
+    quote: "“Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu...”",
+    source: "(QS. Ar-Rum: 21)",
+    greet: "Assalamu’alaikum Warahmatullahi Wabarakatuh. Tanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara pernikahan kami.",
+    akadTitle: "Akad Nikah",
+    resepsiTitle: "Resepsi",
+    mapLabel: "Google Map Lokasi Akad Nikah",
+    sharedMapLabel: "Google Map Lokasi Acara",
+    brideRole: "Putri",
+    groomRole: "Putra"
+  },
+  kristen: {
+    quote: "“Demikianlah mereka bukan lagi dua, melainkan satu. Karena itu, apa yang telah dipersatukan Allah, tidak boleh diceraikan manusia.”",
+    source: "(Matius 19:6)",
+    greet: "Salam sejahtera dalam kasih Tuhan. Dengan penuh sukacita, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada pemberkatan pernikahan kami.",
+    akadTitle: "Pemberkatan Nikah",
+    resepsiTitle: "Resepsi Pernikahan",
+    mapLabel: "Google Map Lokasi Pemberkatan",
+    sharedMapLabel: "Google Map Lokasi Pemberkatan & Resepsi",
+    brideRole: "Putri",
+    groomRole: "Putra"
+  },
+  katolik: {
+    quote: "“Sebab itu laki-laki akan meninggalkan ayahnya dan ibunya dan bersatu dengan istrinya, sehingga keduanya itu menjadi satu daging.”",
+    source: "(Kejadian 2:24)",
+    greet: "Berkah Dalem. Dengan penuh syukur, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada perayaan Ekaristi & pemberkatan perkawinan kami.",
+    akadTitle: "Pemberkatan Perkawinan",
+    resepsiTitle: "Syukuran & Resepsi",
+    mapLabel: "Google Map Lokasi Pemberkatan",
+    sharedMapLabel: "Google Map Lokasi Perayaan & Syukuran",
+    brideRole: "Putri",
+    groomRole: "Putra"
+  },
+  hindu: {
+    quote: "“Om Saha Navavatu, Saha Nau Bhunaktu, Saha Viryam Karavavahai...”",
+    source: "(Taittiriya Upanishad)",
+    greet: "Om Swastyastu. Atas asung kertha wara nugraha Ida Sang Hyang Widhi Wasa, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada upacara pawiwahan kami.",
+    akadTitle: "Pawiwahan",
+    resepsiTitle: "Resepsi Pawiwahan",
+    mapLabel: "Google Map Lokasi Pawiwahan",
+    sharedMapLabel: "Google Map Lokasi Pawiwahan",
+    brideRole: "Putri",
+    groomRole: "Putra"
+  },
+  buddha: {
+    quote: "“Keselarasan dalam rumah tangga lahir dari cinta kasih, saling menghormati, dan ketulusan yang dijaga setiap hari.”",
+    source: "(Sigalovada Sutta)",
+    greet: "Namo Buddhaya. Semoga Triratna melimpahkan berkah, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada upacara pemberkahan pernikahan kami.",
+    akadTitle: "Pemberkahan Nikah",
+    resepsiTitle: "Resepsi Pernikahan",
+    mapLabel: "Google Map Lokasi Pemberkatan",
+    sharedMapLabel: "Google Map Lokasi Pemberkahan & Resepsi",
+    brideRole: "Putri",
+    groomRole: "Putra"
+  },
+  konghucu: {
+    quote: "“Bila suami dan istri rukun selaras, segala urusan keluarga akan berjalan tertib dan penuh kebahagiaan.”",
+    source: "(Kitab Zhong Yong)",
+    greet: "Wei De Dong Tian. Dengan penuh hormat, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada upacara pernikahan kami.",
+    akadTitle: "Upacara Pernikahan",
+    resepsiTitle: "Jamuan Kasih & Resepsi",
+    mapLabel: "Google Map Lokasi Upacara",
+    sharedMapLabel: "Google Map Lokasi Upacara & Resepsi",
+    brideRole: "Putri",
+    groomRole: "Putra"
+  }
+};
+
+const resolveReligionKey = (input) => {
+  const clean = String(input || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (!clean) return "";
+  if (["islam", "muslim", "moslem"].includes(clean)) return "islam";
+  if (["kristen", "protestan", "christian", "kristenprotestan"].includes(clean)) return "kristen";
+  if (["katolik", "catholic", "roman"].includes(clean)) return "katolik";
+  if (["hindu", "hinduisme", "pawiwahan"].includes(clean)) return "hindu";
+  if (["buddha", "budha", "buddhis", "buddhism"].includes(clean)) return "buddha";
+  if (["konghucu", "khonghucu", "confucian", "confucianism"].includes(clean)) return "konghucu";
+  return "";
+};
+
+const applyReligionTexts = (religionRaw) => {
+  const key = resolveReligionKey(religionRaw);
+  const cfg = RELIGION_TEXTS[key];
+  if (!cfg) return;
+  const qText = document.getElementById("quoteText");
+  const qSrc = document.getElementById("quoteSource");
+  const gText = document.getElementById("greetText");
+  const aTitle = document.getElementById("akadTitle");
+  const rTitle = document.getElementById("resepsiTitle");
+  if (qText) qText.textContent = cfg.quote;
+  if (qSrc) qSrc.textContent = cfg.source;
+  if (gText) gText.textContent = cfg.greet;
+  if (aTitle) aTitle.textContent = cfg.akadTitle;
+  if (rTitle && cfg.resepsiTitle) rTitle.textContent = cfg.resepsiTitle;
+  window.__ACTIVE_RELIGION_KEY__ = key;
 };
 
 const petalLayer = document.getElementById("petalLayer");
@@ -1243,6 +1341,7 @@ const renderGallery = (rawUrls) => {
 
 const applyDataToDom = (data) => {
   if (!data) return;
+  if (data.agama) applyReligionTexts(data.agama);
   if (!themeParam && data.tema) {
     const resolved = resolveThemeKey(data.tema);
     if (resolved) applyTheme(resolved);
@@ -1303,7 +1402,7 @@ const applyDataToDom = (data) => {
     }
     if (map1Clean) {
       akadMapBtn.href = map1Clean;
-      akadMapBtn.textContent = "Google Map Lokasi Akad";
+      akadMapBtn.textContent = (RELIGION_TEXTS[window.__ACTIVE_RELIGION_KEY__] && RELIGION_TEXTS[window.__ACTIVE_RELIGION_KEY__].mapLabel) || "Google Map Lokasi Akad";
       akadMapBtn.style.display = "inline-flex";
     } else {
       akadMapBtn.style.display = "none";
@@ -1344,7 +1443,7 @@ const applyDataToDom = (data) => {
     if (sharedLocBox && sharedMapBtn) {
       if (sharedMap) {
         sharedMapBtn.href = sharedMap;
-        sharedMapBtn.textContent = "Google Map";
+        sharedMapBtn.textContent = (RELIGION_TEXTS[window.__ACTIVE_RELIGION_KEY__] && RELIGION_TEXTS[window.__ACTIVE_RELIGION_KEY__].sharedMapLabel) || "Google Map";
         sharedMapBtn.style.display = "inline-flex";
         sharedLocBox.style.display = "block";
       } else {
@@ -1438,6 +1537,7 @@ async function loadSpreadsheetData() {
     };
 
     const parsed = {
+      agama: findColByLabel(["agama", "religion"]) || getVal(row, 4),
       tema: findColByLabel(["warna", "theme"]) || getVal(row, 5),
       musikRaw: findColByLabel(["musik"]) || getVal(row, 6),
       coverTitle: findColByLabel(["nama cover"]) || getVal(row, 7),
