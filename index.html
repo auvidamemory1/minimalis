@@ -327,7 +327,6 @@ body.data-loading #groomParents {
   z-index: 2;
 }
 
-
 .serif { font-family: "Cormorant Garamond", serif; }
 .muted { color: var(--muted); font-size: 13px; line-height: 1.55; }
 
@@ -470,7 +469,6 @@ section { padding: 34px 20px; }
 .greet { text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 22px; line-height: 1.6; }
 .person { text-align: center; margin-bottom: 34px; }
 
-/* Frame foto mempelai + ornamen bunga full dari sudut kiri ke kanan menutupi bagian bawah */
 .couple-frame {
   position: relative;
   width: 214px;
@@ -531,54 +529,107 @@ section { padding: 34px 20px; }
 
 .shared-map-wrap { text-align: center; margin-top: 6px; margin-bottom: 12px; }
 
-.gal { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.gal img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: center 12%; border-radius: calc(var(--radius-card) * 0.65); display: block; border: 1px solid var(--line); transition: transform 0.35s ease, box-shadow 0.35s ease; }
-.gal img:hover { transform: scale(1.02); box-shadow: 0 10px 22px var(--accent-soft); }
-.gal img.full { grid-column: span 2; aspect-ratio: 16 / 10; object-position: center 15%; }
-
+/* Galeri Polaroid Seragam (1-5 foto desain & tepian tema sama, tata letak adaptif) */
 .gal-polaroid-board {
+  position: relative;
   background-color: var(--bg);
   background-image: radial-gradient(var(--line) 0.9px, transparent 0.9px), var(--soft-box);
   background-size: 16px 16px, cover;
   border-radius: var(--radius-card);
   padding: 28px 14px 32px;
-  border: 1px solid var(--line);
-  box-shadow: inset 0 2px 14px var(--accent-soft);
+  border: 1.5px solid var(--gold);
+  box-shadow: inset 0 2px 14px var(--accent-soft), 0 10px 24px var(--accent-soft);
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 24px 16px;
   justify-items: center;
   align-items: start;
 }
+.gal-polaroid-board::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px dashed var(--line);
+  border-radius: calc(var(--radius-card) - 5px);
+  pointer-events: none;
+}
+
 .polaroid {
   position: relative;
   background: var(--paper);
   padding: 9px 9px 26px;
-  border-radius: 4px;
-  border: 1px solid var(--line);
-  box-shadow: 0 8px 18px var(--accent-soft), 0 2px 5px rgba(0, 0, 0, 0.08);
+  border-radius: 6px;
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 8px 18px var(--accent-soft), 0 2px 5px rgba(0, 0, 0, 0.08), inset 0 0 0 1px var(--line);
   width: 100%;
   max-width: 176px;
   transition: transform 0.35s ease, box-shadow 0.35s ease;
 }
-.polaroid img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 12%; display: block; border: 1px solid var(--line); border-radius: 2px; }
+.polaroid img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center 12%;
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
 .polaroid:hover { z-index: 6; transform: scale(1.04) rotate(0deg); box-shadow: 0 14px 28px var(--accent-soft); }
-.polaroid.p1 { grid-column: 1 / -1; max-width: 196px; --rot: -1.5deg; }
-.polaroid.p2 { --rot: -3.2deg; }
-.polaroid.p3 { --rot: 2.8deg; margin-top: 8px; }
-.polaroid.p4 { --rot: 2.1deg; }
-.polaroid.p5 { --rot: -2.6deg; margin-top: 6px; }
-.polaroid.zoom-in {
+
+/* Tata letak adaptif berdasarkan jumlah foto (1, 2, 3, 4, 5) dengan tepian & ornamen tetap seragam */
+.gal-polaroid-board[data-count="1"] {
+  grid-template-columns: 1fr;
+  justify-items: center;
+}
+.gal-polaroid-board[data-count="1"] .polaroid {
+  max-width: 240px;
+  --rot: -1deg;
+}
+
+.gal-polaroid-board[data-count="2"] {
+  grid-template-columns: repeat(2, 1fr);
+}
+.gal-polaroid-board[data-count="2"] .polaroid.p1 { --rot: -2.4deg; }
+.gal-polaroid-board[data-count="2"] .polaroid.p2 { --rot: 2.4deg; margin-top: 10px; }
+
+.gal-polaroid-board[data-count="3"] {
+  grid-template-columns: repeat(2, 1fr);
+}
+.gal-polaroid-board[data-count="3"] .polaroid.p1 { grid-column: 1 / -1; max-width: 204px; --rot: -1.4deg; }
+.gal-polaroid-board[data-count="3"] .polaroid.p2 { --rot: -2.6deg; }
+.gal-polaroid-board[data-count="3"] .polaroid.p3 { --rot: 2.6deg; margin-top: 8px; }
+
+.gal-polaroid-board[data-count="4"] {
+  grid-template-columns: repeat(2, 1fr);
+}
+.gal-polaroid-board[data-count="4"] .polaroid.p1 { --rot: -2.2deg; }
+.gal-polaroid-board[data-count="4"] .polaroid.p2 { --rot: 2.2deg; margin-top: 8px; }
+.gal-polaroid-board[data-count="4"] .polaroid.p3 { --rot: 1.8deg; }
+.gal-polaroid-board[data-count="4"] .polaroid.p4 { --rot: -2.4deg; margin-top: 8px; }
+
+.gal-polaroid-board[data-count="5"] .polaroid.p1 { grid-column: 1 / -1; max-width: 196px; --rot: -1.5deg; }
+.gal-polaroid-board[data-count="5"] .polaroid.p2 { --rot: -3.2deg; }
+.gal-polaroid-board[data-count="5"] .polaroid.p3 { --rot: 2.8deg; margin-top: 8px; }
+.gal-polaroid-board[data-count="5"] .polaroid.p4 { --rot: 2.1deg; }
+.gal-polaroid-board[data-count="5"] .polaroid.p5 { --rot: -2.6deg; margin-top: 6px; }
+
+/* Slow masuk khusus galeri polaroid */
+.polaroid.slow-in {
   opacity: 0;
-  transform: rotate(var(--rot, 0deg)) scale(0.58);
-  transition: transform 2.3s cubic-bezier(0.16, 0.84, 0.24, 1), opacity 1.9s ease;
+  transform: translateY(34px) rotate(var(--rot, 0deg)) scale(0.76);
+  transition:
+    transform 3.2s cubic-bezier(0.16, 0.84, 0.24, 1) var(--delay, 0ms),
+    opacity 2.7s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms),
+    box-shadow 0.35s ease;
+  will-change: transform, opacity;
 }
-.polaroid.zoom-in.in {
+.polaroid.slow-in.in {
   opacity: 1;
-  transform: rotate(var(--rot, 0deg)) scale(1);
+  transform: translateY(0) rotate(var(--rot, 0deg)) scale(1);
 }
-.polaroid.zoom-in.in:hover {
-  transform: scale(1.04) rotate(0deg);
+.polaroid.slow-in.in:hover {
+  transition-delay: 0ms;
+  transform: translateY(-3px) scale(1.04) rotate(0deg);
 }
 
 .deco-kraft { position: absolute; top: -12px; left: 50%; transform: translateX(-50%) rotate(-3deg); width: 58px; height: 20px; background: linear-gradient(180deg, var(--gold), var(--soft-box)); border: 1px solid var(--line); z-index: 5; pointer-events: none; border-radius: 2px; opacity: 0.92; }
@@ -995,7 +1046,7 @@ audio.addEventListener("error", () => {
   }
 });
 
-const ANIM_SELECTOR = ".slide-left, .slide-right, .slide-up, .fade-in, .zoom-in, .zoom-out";
+const ANIM_SELECTOR = ".slide-left, .slide-right, .slide-up, .fade-in, .zoom-in, .zoom-out, .slow-in";
 const coverEl = document.getElementById("cover"), frameEl = document.querySelector(".frame");
 const heroAnims = document.querySelectorAll("#sec-cover " + ANIM_SELECTOR.split(", ").join(", #sec-cover "));
 
@@ -1172,25 +1223,21 @@ const renderGallery = (rawUrls) => {
   const container = document.getElementById("galleryContainer");
   if (!container || !rawUrls.length) return;
   const urls = rawUrls.slice(0, 5);
-  if (urls.length === 5) {
-    const decos = [
-      '<span class="deco-kraft"></span><span class="deco-clip"></span>',
-      '<span class="deco-pin"></span>',
-      '<span class="deco-kraft"></span><span class="deco-clip"></span>',
-      '<span class="deco-tack"></span>',
-      '<span class="deco-pin"></span>'
-    ];
-    container.innerHTML = `<div class="gal-polaroid-board" id="galleryGrid">${urls.map((u, i) => `
-      <div class="polaroid p${i + 1} zoom-in">${decos[i]}<img referrerpolicy="no-referrer" src="${driveToImg(u, `foto-${i + 1}.jpg`)}" alt="Galeri ${i + 1}" /></div>
-    `).join("")}</div>`;
-    container.querySelectorAll("img").forEach((imgEl, idx) => attachDriveFallback(imgEl, urls[idx], `foto-${idx + 1}.jpg`));
-  } else {
-    container.innerHTML = `<div class="gal" id="galleryGrid">${urls.map((u, i) => {
-      const isFull = urls.length === 1 || (urls.length === 3 && i === 0);
-      return `<img referrerpolicy="no-referrer" class="${isFull ? "full " : ""}zoom-in" src="${driveToImg(u, `foto-${i + 1}.jpg`)}" alt="Galeri ${i + 1}" />`;
-    }).join("")}</div>`;
-    container.querySelectorAll("img").forEach((imgEl, idx) => attachDriveFallback(imgEl, urls[idx], `foto-${idx + 1}.jpg`));
-  }
+  const count = urls.length;
+  const layoutCount = count < 5 ? count : 5;
+  const decos = [
+    '<span class="deco-kraft"></span><span class="deco-clip"></span>',
+    '<span class="deco-pin"></span>',
+    '<span class="deco-kraft"></span><span class="deco-clip"></span>',
+    '<span class="deco-tack"></span>',
+    '<span class="deco-pin"></span>'
+  ];
+
+  container.innerHTML = `<div class="gal-polaroid-board" id="galleryGrid" data-count="${layoutCount}" data-total="${count}">${urls.map((u, i) => `
+    <div class="polaroid p${i + 1} slow-in" style="--delay:${i * 240}ms;">${decos[i % decos.length]}<img referrerpolicy="no-referrer" src="${driveToImg(u, `foto-${i + 1}.jpg`)}" alt="Galeri ${i + 1}" /></div>
+  `).join("")}</div>`;
+
+  container.querySelectorAll("img").forEach((imgEl, idx) => attachDriveFallback(imgEl, urls[idx], `foto-${idx + 1}.jpg`));
   observeAnims(container);
 };
 
