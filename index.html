@@ -703,7 +703,7 @@ input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; 
       </div>
     </div>
 
-    <div class="quote fade-in">
+    <div class="quote fade-in" id="quoteBox">
       “Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu...”
       <div style="margin-top:6px; font-weight:600; color:var(--ink);">(QS. Ar-Rum: 21)</div>
     </div>
@@ -880,6 +880,52 @@ const MUSIC_LIBRARY = {
   "kabagyan": "kabagyan.mp3",
   "pujaningsih": "pujaningsih.mp3",
   "dayasmara": "dayasmara.mp3"
+};
+
+const RELIGION_QUOTES = {
+  islam: {
+    text: "“Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu...”",
+    source: "(QS. Ar-Rum: 21)"
+  },
+  kristen: {
+    text: "“Demikianlah mereka bukan lagi dua, melainkan satu. Karena itu, apa yang telah dipersatukan Allah, tidak boleh diceraikan manusia.”",
+    source: "(Matius 19:6)"
+  },
+  katolik: {
+    text: "“Kasih itu sabar; kasih itu murah hati; ia tidak cemburu. Kasih itu tidak memegahkan diri dan tidak sombong.”",
+    source: "(1 Korintus 13:4)"
+  },
+  hindu: {
+    text: "“Saling mengasihi dan menyayangi, saling menguatkan dalam dharma, menjadi pelita dalam rumah tangga.”",
+    source: "(Rgveda X.85)"
+  },
+  buddha: {
+    text: "“Seperti bunga teratai yang mekar indah di air, demikianlah cinta kasih menumbuhkan kebahagiaan dan kedamaian.”",
+    source: "(Dhammapada)"
+  }
+};
+
+const resolveReligionKey = (raw) => {
+  const c = String(raw || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (!c) return "";
+  if (["islam", "muslim", "moslem"].includes(c)) return "islam";
+  if (["kristen", "protestan", "kristenprotestan"].includes(c)) return "kristen";
+  if (["katolik", "katholik", "roman"].includes(c)) return "katolik";
+  if (["hindu", "hindudharma"].includes(c)) return "hindu";
+  if (["buddha", "budha", "buddhis"].includes(c)) return "buddha";
+  return "";
+};
+
+const applyReligionQuote = (agamaRaw, customQuoteRaw) => {
+  const quoteBox = document.getElementById("quoteBox");
+  if (!quoteBox) return;
+  if (customQuoteRaw && String(customQuoteRaw).trim()) {
+    quoteBox.innerHTML = escapeHtml(String(customQuoteRaw).trim());
+    return;
+  }
+  const key = resolveReligionKey(agamaRaw);
+  const q = RELIGION_QUOTES[key] || RELIGION_QUOTES.islam;
+  quoteBox.innerHTML = `${escapeHtml(q.text)}<div style="margin-top:6px; font-weight:600; color:var(--ink);">${escapeHtml(q.source)}</div>`;
 };
 
 const resolveThemeKey = (input) => {
@@ -1236,9 +1282,11 @@ const applyDataToDom = (data) => {
     const resolved = resolveThemeKey(data.tema);
     if (resolved) applyTheme(resolved);
   }
-  if (data.coverTitle) {
-    document.title = `The Wedding Of ${data.coverTitle.replace(/\s+(?:dan|&|and)\s+/i, " & ")}`;
-    const html = formatCoupleTitleHtml(data.coverTitle);
+  applyReligionQuote(data.agama, data.quoteCustom);
+  const effectiveCoverTitle = data.coverTitle || ((data.brideName && data.groomName) ? `${data.brideName} & ${data.groomName}` : "");
+  if (effectiveCoverTitle) {
+    document.title = `The Wedding Of ${effectiveCoverTitle.replace(/\s+(?:dan|&|and)\s+/i, " & ")}`;
+    const html = formatCoupleTitleHtml(effectiveCoverTitle);
     document.getElementById("coverTitle").innerHTML = html;
     document.getElementById("heroTitle").innerHTML = html;
   }
@@ -1378,6 +1426,7 @@ try {
   const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
   if (cached) applyDataToDom(cached);
 } catch (_) {}
+setTimeout(hidePreloader, 3500);
 
 async function loadSpreadsheetData() {
   try {
@@ -1441,7 +1490,9 @@ async function loadSpreadsheetData() {
       fotoGalRaw: findColByLabel(["foto galeri", "galeri"]) || getVal(row, 25),
       bank1: getVal(row, 26),
       bank2: getVal(row, 27),
-      giftAddr: findColByLabel(["alamat kirim kado"]) || getVal(row, 28)
+      giftAddr: findColByLabel(["alamat kirim kado"]) || getVal(row, 28),
+      agama: findColByLabel(["agama", "religion"]),
+      quoteCustom: findColByLabel(["kutipan", "quote", "ayat"])
     };
 
     try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(parsed)); } catch (_) {}
