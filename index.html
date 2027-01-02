@@ -327,6 +327,7 @@ body.data-loading #groomParents {
   z-index: 2;
 }
 
+
 .serif { font-family: "Cormorant Garamond", serif; }
 .muted { color: var(--muted); font-size: 13px; line-height: 1.55; }
 
@@ -405,6 +406,7 @@ section { padding: 34px 20px; }
 .title { text-align: center; font-size: 34px; font-weight: 400; margin-bottom: 18px; color: var(--ink); }
 .title::after { content: "✦"; display: block; font-size: 12px; color: var(--gold); letter-spacing: 6px; margin-top: 2px; }
 
+/* Efek masuk untuk semua foto dan tulisan: slide, fade-in, zoom-in, zoom-out */
 .slide-left, .slide-right, .slide-up, .fade-in, .zoom-in, .zoom-out {
   opacity: 0;
   transition: transform 2.4s cubic-bezier(0.16, 0.84, 0.24, 1), opacity 2.1s cubic-bezier(0.22, 1, 0.36, 1);
@@ -468,6 +470,7 @@ section { padding: 34px 20px; }
 .greet { text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 22px; line-height: 1.6; }
 .person { text-align: center; margin-bottom: 34px; }
 
+/* Frame foto mempelai + ornamen bunga full dari sudut kiri ke kanan menutupi bagian bawah */
 .couple-frame {
   position: relative;
   width: 214px;
@@ -532,10 +535,6 @@ section { padding: 34px 20px; }
 .gal img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: center 12%; border-radius: calc(var(--radius-card) * 0.65); display: block; border: 1px solid var(--line); transition: transform 0.35s ease, box-shadow 0.35s ease; }
 .gal img:hover { transform: scale(1.02); box-shadow: 0 10px 22px var(--accent-soft); }
 .gal img.full { grid-column: span 2; aspect-ratio: 16 / 10; object-position: center 15%; }
-.gal.count-1 { grid-template-columns: 1fr; }
-.gal.count-1 img { aspect-ratio: 4 / 3; }
-.gal.count-2 img { aspect-ratio: 3 / 4; }
-.gal.count-4 img { aspect-ratio: 1 / 1; }
 
 .gal-polaroid-board {
   background-color: var(--bg);
@@ -703,11 +702,11 @@ input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; 
       </div>
     </div>
 
-    <div class="quote fade-in" id="quoteBox">
+    <div class="quote fade-in">
       “Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu...”
       <div style="margin-top:6px; font-weight:600; color:var(--ink);">(QS. Ar-Rum: 21)</div>
     </div>
-    <div class="strip fade-in" id="heroStrip">
+    <div class="strip fade-in">
       <div class="strip-track" id="stripTrack"></div>
     </div>
   </header>
@@ -761,8 +760,8 @@ input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; 
     </div>
   </section>
 
-  <section id="sec-gallery" style="display:none;">
-    <h2 class="title serif zoom-in" id="galleryTitle">Gallery</h2>
+  <section id="sec-gallery">
+    <h2 class="title serif zoom-in">Gallery</h2>
     <div id="galleryContainer"></div>
   </section>
 
@@ -880,52 +879,6 @@ const MUSIC_LIBRARY = {
   "kabagyan": "kabagyan.mp3",
   "pujaningsih": "pujaningsih.mp3",
   "dayasmara": "dayasmara.mp3"
-};
-
-const RELIGION_QUOTES = {
-  islam: {
-    text: "“Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu...”",
-    source: "(QS. Ar-Rum: 21)"
-  },
-  kristen: {
-    text: "“Demikianlah mereka bukan lagi dua, melainkan satu. Karena itu, apa yang telah dipersatukan Allah, tidak boleh diceraikan manusia.”",
-    source: "(Matius 19:6)"
-  },
-  katolik: {
-    text: "“Kasih itu sabar; kasih itu murah hati; ia tidak cemburu. Kasih itu tidak memegahkan diri dan tidak sombong.”",
-    source: "(1 Korintus 13:4)"
-  },
-  hindu: {
-    text: "“Saling mengasihi dan menyayangi, saling menguatkan dalam dharma, menjadi pelita dalam rumah tangga.”",
-    source: "(Rgveda X.85)"
-  },
-  buddha: {
-    text: "“Seperti bunga teratai yang mekar indah di air, demikianlah cinta kasih menumbuhkan kebahagiaan dan kedamaian.”",
-    source: "(Dhammapada)"
-  }
-};
-
-const resolveReligionKey = (raw) => {
-  const c = String(raw || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-  if (!c) return "";
-  if (["islam", "muslim", "moslem"].includes(c)) return "islam";
-  if (["kristen", "protestan", "kristenprotestan"].includes(c)) return "kristen";
-  if (["katolik", "katholik", "roman"].includes(c)) return "katolik";
-  if (["hindu", "hindudharma"].includes(c)) return "hindu";
-  if (["buddha", "budha", "buddhis"].includes(c)) return "buddha";
-  return "";
-};
-
-const applyReligionQuote = (agamaRaw, customQuoteRaw) => {
-  const quoteBox = document.getElementById("quoteBox");
-  if (!quoteBox) return;
-  if (customQuoteRaw && String(customQuoteRaw).trim()) {
-    quoteBox.innerHTML = escapeHtml(String(customQuoteRaw).trim());
-    return;
-  }
-  const key = resolveReligionKey(agamaRaw);
-  const q = RELIGION_QUOTES[key] || RELIGION_QUOTES.islam;
-  quoteBox.innerHTML = `${escapeHtml(q.text)}<div style="margin-top:6px; font-weight:600; color:var(--ink);">${escapeHtml(q.source)}</div>`;
 };
 
 const resolveThemeKey = (input) => {
@@ -1181,7 +1134,7 @@ const parseEventText = (txt) => {
   if (timeMatch) {
     const datePart = timeMatch[1].replace(/,\s*$/, "").trim() || "-";
     const rawTime = timeMatch[2].trim();
-    const formattedTime = /^pukul/i.test(rawTime)
+    const formattedTime = /^pukul\b/i.test(rawTime)
       ? rawTime
       : `Pukul ${rawTime}${/wib|wita|wit/i.test(rawTime) ? "" : " WIB"}`;
     return { day: day || "-", date: datePart, time: formattedTime };
@@ -1215,44 +1168,10 @@ const isEmptyOrPlaceholder = (s) => {
   return false;
 };
 
-const normalizeGalleryUrls = (rawUrls) => {
-  const list = Array.isArray(rawUrls) ? rawUrls : String(rawUrls || "").split(/[
-,]+/);
-  return list.map((u) => String(u || "").trim()).filter((u) => u && !isEmptyOrPlaceholder(u));
-};
-
 const renderGallery = (rawUrls) => {
-  const secGallery = document.getElementById("sec-gallery");
-  const galleryTitle = document.getElementById("galleryTitle");
   const container = document.getElementById("galleryContainer");
-  const heroStrip = document.getElementById("heroStrip");
-  const stripTrack = document.getElementById("stripTrack");
-
-  const urls = normalizeGalleryUrls(rawUrls).slice(0, 5);
-
-  if (!urls.length) {
-    if (container) container.innerHTML = "";
-    if (galleryTitle) galleryTitle.style.display = "none";
-    if (secGallery) secGallery.style.display = "none";
-    if (stripTrack) stripTrack.innerHTML = "";
-    if (heroStrip) heroStrip.style.display = "none";
-    return;
-  }
-
-  if (secGallery) secGallery.style.display = "";
-  if (galleryTitle) galleryTitle.style.display = "";
-
-  if (stripTrack && heroStrip) {
-    const stripImgs = urls.map((u, i) => driveToImg(u, `foto-${i + 1}.jpg`));
-    stripTrack.innerHTML = [...stripImgs, ...stripImgs]
-      .map((src, i) => `<img referrerpolicy="no-referrer" src="${src}" alt="Strip ${(i % urls.length) + 1}" />`)
-      .join("");
-    stripTrack.querySelectorAll("img").forEach((imgEl, i) => attachDriveFallback(imgEl, urls[i % urls.length], `foto-${(i % urls.length) + 1}.jpg`));
-    heroStrip.style.display = "";
-  }
-
-  if (!container) return;
-
+  if (!container || !rawUrls.length) return;
+  const urls = rawUrls.slice(0, 5);
   if (urls.length === 5) {
     const decos = [
       '<span class="deco-kraft"></span><span class="deco-clip"></span>',
@@ -1266,8 +1185,7 @@ const renderGallery = (rawUrls) => {
     `).join("")}</div>`;
     container.querySelectorAll("img").forEach((imgEl, idx) => attachDriveFallback(imgEl, urls[idx], `foto-${idx + 1}.jpg`));
   } else {
-    const countClass = `count-${urls.length}`;
-    container.innerHTML = `<div class="gal ${countClass}" id="galleryGrid">${urls.map((u, i) => {
+    container.innerHTML = `<div class="gal" id="galleryGrid">${urls.map((u, i) => {
       const isFull = urls.length === 1 || (urls.length === 3 && i === 0);
       return `<img referrerpolicy="no-referrer" class="${isFull ? "full " : ""}zoom-in" src="${driveToImg(u, `foto-${i + 1}.jpg`)}" alt="Galeri ${i + 1}" />`;
     }).join("")}</div>`;
@@ -1282,11 +1200,9 @@ const applyDataToDom = (data) => {
     const resolved = resolveThemeKey(data.tema);
     if (resolved) applyTheme(resolved);
   }
-  applyReligionQuote(data.agama, data.quoteCustom);
-  const effectiveCoverTitle = data.coverTitle || ((data.brideName && data.groomName) ? `${data.brideName} & ${data.groomName}` : "");
-  if (effectiveCoverTitle) {
-    document.title = `The Wedding Of ${effectiveCoverTitle.replace(/\s+(?:dan|&|and)\s+/i, " & ")}`;
-    const html = formatCoupleTitleHtml(effectiveCoverTitle);
+  if (data.coverTitle) {
+    document.title = `The Wedding Of ${data.coverTitle.replace(/\s+(?:dan|&|and)\s+/i, " & ")}`;
+    const html = formatCoupleTitleHtml(data.coverTitle);
     document.getElementById("coverTitle").innerHTML = html;
     document.getElementById("heroTitle").innerHTML = html;
   }
@@ -1394,7 +1310,16 @@ const applyDataToDom = (data) => {
   const parsedTarget = parseIndoDate(data.weddingDate || akad.date, akad.time);
   if (parsedTarget) { targetMs = parsedTarget; tick(); }
 
-  renderGallery(data.fotoGalRaw || "");
+  if (data.fotoGalRaw) {
+    const parsedUrls = data.fotoGalRaw.split(/[\n,]+/).map((u) => u.trim()).filter(Boolean);
+    if (parsedUrls.length) {
+      const stripImgs = parsedUrls.map((u, i) => driveToImg(u, `foto-${i + 1}.jpg`));
+      const stripTrack = document.getElementById("stripTrack");
+      stripTrack.innerHTML = [...stripImgs, ...stripImgs].map((src, i) => `<img referrerpolicy="no-referrer" src="${src}" alt="Strip ${(i % parsedUrls.length) + 1}" />`).join("");
+      stripTrack.querySelectorAll("img").forEach((imgEl, i) => attachDriveFallback(imgEl, parsedUrls[i % parsedUrls.length], `foto-${(i % parsedUrls.length) + 1}.jpg`));
+      renderGallery(parsedUrls);
+    }
+  }
 
   if (data.musikRaw) {
     const val = String(data.musikRaw).trim();
@@ -1426,82 +1351,14 @@ try {
   const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
   if (cached) applyDataToDom(cached);
 } catch (_) {}
-setTimeout(hidePreloader, 3500);
 
 async function loadSpreadsheetData() {
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);
-    let text = "";
-    try {
-      const res = await fetch(SHEET_URL, { signal: controller.signal, cache: "no-store" });
-      clearTimeout(timer);
-      text = await res.text();
-    } catch (_) {
-      clearTimeout(timer);
-      const csvUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}&_=${Date.now()}`;
-      const r2 = await fetch(csvUrl, { cache: "no-store" });
-      const csvText = await r2.text();
-      const lines = csvText.split(/\r?\n/).filter(Boolean);
-      if (lines.length > 1) {
-        const parseCsvLine = (line) => {
-          const out = [];
-          let cur = "", q = false;
-          for (let i = 0; i < line.length; i++) {
-            const ch = line[i];
-            if (ch === '"') {
-              if (q && line[i + 1] === '"') { cur += '"'; i++; }
-              else q = !q;
-            } else if (ch === ',' && !q) { out.push(cur); cur = ""; }
-            else cur += ch;
-          }
-          out.push(cur);
-          return out;
-        };
-        const headers = parseCsvLine(lines[0]);
-        const dataRows = lines.slice(1).map((l) => parseCsvLine(l));
-        const pickRow = weddingSlug
-          ? (dataRows.find((r) => r.some((v) => makeSlug(v) === weddingSlug.toLowerCase())) || dataRows[0])
-          : (dataRows.find((r) => String(r[7] || r[8] || "").trim()) || dataRows[0]);
-        if (pickRow) {
-          const byHdr = (keys) => {
-            const idx = headers.findIndex((h) => keys.some((k) => String(h || "").toLowerCase().includes(k)));
-            return idx > -1 ? String(pickRow[idx] || "").trim() : "";
-          };
-          const parsedCsv = {
-            tema: byHdr(["warna", "theme"]) || String(pickRow[5] || "").trim(),
-            musikRaw: byHdr(["musik"]) || String(pickRow[6] || "").trim(),
-            coverTitle: byHdr(["nama cover"]) || String(pickRow[7] || "").trim(),
-            brideName: byHdr(["nama lengkap mempelai wanita"]) || String(pickRow[8] || "").trim(),
-            brideParents: byHdr(["orang tua mempelai wanita"]) || String(pickRow[9] || "").trim(),
-            groomName: byHdr(["nama lengkap mempelai pria"]) || String(pickRow[10] || "").trim(),
-            groomParents: byHdr(["orang tua mempelai pria"]) || String(pickRow[11] || "").trim(),
-            weddingDate: byHdr(["tanggal pernikahan"]) || String(pickRow[12] || "").trim(),
-            akadRaw: byHdr(["detail akad"]) || String(pickRow[13] || "").trim(),
-            resepsiRaw: byHdr(["detail resepsi"]) || String(pickRow[14] || "").trim(),
-            loc1: String(pickRow[15] || "").trim(),
-            map1: String(pickRow[16] || "").trim(),
-            loc2Raw: String(pickRow[17] || "").trim(),
-            map2Raw: String(pickRow[18] || "").trim(),
-            story1: byHdr(["awal pertemuan"]) || String(pickRow[19] || "").trim(),
-            story2: byHdr(["perjalanan bersama"]) || String(pickRow[20] || "").trim(),
-            story3: byHdr(["komitmen"]) || String(pickRow[21] || "").trim(),
-            fotoCover: byHdr(["foto cover"]) || String(pickRow[22] || "").trim(),
-            fotoBride: byHdr(["foto mempelai wanita", "foto wanita"]) || String(pickRow[23] || "").trim(),
-            fotoGroom: byHdr(["foto mempelai pria", "foto pria"]) || String(pickRow[24] || "").trim(),
-            fotoGalRaw: byHdr(["foto galeri", "galeri"]) || String(pickRow[25] || "").trim(),
-            bank1: String(pickRow[26] || "").trim(),
-            bank2: String(pickRow[27] || "").trim(),
-            giftAddr: byHdr(["alamat kirim kado"]) || String(pickRow[28] || "").trim(),
-            agama: byHdr(["agama", "religion"]),
-            quoteCustom: byHdr(["kutipan", "quote", "ayat"])
-          };
-          try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(parsedCsv)); } catch (_) {}
-          applyDataToDom(parsedCsv);
-        }
-      }
-      return;
-    }
+    const res = await fetch(SHEET_URL, { signal: controller.signal, cache: "no-store" });
+    clearTimeout(timer);
+    const text = await res.text();
     const jsonStart = text.indexOf("{"), jsonEnd = text.lastIndexOf("}");
     if (jsonStart === -1 || jsonEnd === -1) return;
     const json = JSON.parse(text.slice(jsonStart, jsonEnd + 1));
@@ -1557,9 +1414,7 @@ async function loadSpreadsheetData() {
       fotoGalRaw: findColByLabel(["foto galeri", "galeri"]) || getVal(row, 25),
       bank1: getVal(row, 26),
       bank2: getVal(row, 27),
-      giftAddr: findColByLabel(["alamat kirim kado"]) || getVal(row, 28),
-      agama: findColByLabel(["agama", "religion"]),
-      quoteCustom: findColByLabel(["kutipan", "quote", "ayat"])
+      giftAddr: findColByLabel(["alamat kirim kado"]) || getVal(row, 28)
     };
 
     try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(parsed)); } catch (_) {}
