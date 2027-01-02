@@ -327,7 +327,6 @@ body.data-loading #groomParents {
   z-index: 2;
 }
 
-
 .serif { font-family: "Cormorant Garamond", serif; }
 .muted { color: var(--muted); font-size: 13px; line-height: 1.55; }
 
@@ -406,7 +405,6 @@ section { padding: 34px 20px; }
 .title { text-align: center; font-size: 34px; font-weight: 400; margin-bottom: 18px; color: var(--ink); }
 .title::after { content: "✦"; display: block; font-size: 12px; color: var(--gold); letter-spacing: 6px; margin-top: 2px; }
 
-/* Efek masuk untuk semua foto dan tulisan: slide, fade-in, zoom-in, zoom-out */
 .slide-left, .slide-right, .slide-up, .fade-in, .zoom-in, .zoom-out {
   opacity: 0;
   transition: transform 2.4s cubic-bezier(0.16, 0.84, 0.24, 1), opacity 2.1s cubic-bezier(0.22, 1, 0.36, 1);
@@ -470,7 +468,6 @@ section { padding: 34px 20px; }
 .greet { text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 22px; line-height: 1.6; }
 .person { text-align: center; margin-bottom: 34px; }
 
-/* Frame foto mempelai + ornamen bunga full dari sudut kiri ke kanan menutupi bagian bawah */
 .couple-frame {
   position: relative;
   width: 214px;
@@ -535,6 +532,10 @@ section { padding: 34px 20px; }
 .gal img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: center 12%; border-radius: calc(var(--radius-card) * 0.65); display: block; border: 1px solid var(--line); transition: transform 0.35s ease, box-shadow 0.35s ease; }
 .gal img:hover { transform: scale(1.02); box-shadow: 0 10px 22px var(--accent-soft); }
 .gal img.full { grid-column: span 2; aspect-ratio: 16 / 10; object-position: center 15%; }
+.gal.count-1 { grid-template-columns: 1fr; }
+.gal.count-1 img { aspect-ratio: 4 / 3; }
+.gal.count-2 img { aspect-ratio: 3 / 4; }
+.gal.count-4 img { aspect-ratio: 1 / 1; }
 
 .gal-polaroid-board {
   background-color: var(--bg);
@@ -706,7 +707,7 @@ input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; 
       “Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu...”
       <div style="margin-top:6px; font-weight:600; color:var(--ink);">(QS. Ar-Rum: 21)</div>
     </div>
-    <div class="strip fade-in">
+    <div class="strip fade-in" id="heroStrip">
       <div class="strip-track" id="stripTrack"></div>
     </div>
   </header>
@@ -760,8 +761,8 @@ input, select, textarea { width: 100%; padding: 11px 12px; border-radius: 10px; 
     </div>
   </section>
 
-  <section id="sec-gallery">
-    <h2 class="title serif zoom-in">Gallery</h2>
+  <section id="sec-gallery" style="display:none;">
+    <h2 class="title serif zoom-in" id="galleryTitle">Gallery</h2>
     <div id="galleryContainer"></div>
   </section>
 
@@ -1134,7 +1135,7 @@ const parseEventText = (txt) => {
   if (timeMatch) {
     const datePart = timeMatch[1].replace(/,\s*$/, "").trim() || "-";
     const rawTime = timeMatch[2].trim();
-    const formattedTime = /^pukul\b/i.test(rawTime)
+    const formattedTime = /^pukul/i.test(rawTime)
       ? rawTime
       : `Pukul ${rawTime}${/wib|wita|wit/i.test(rawTime) ? "" : " WIB"}`;
     return { day: day || "-", date: datePart, time: formattedTime };
@@ -1168,10 +1169,44 @@ const isEmptyOrPlaceholder = (s) => {
   return false;
 };
 
+const normalizeGalleryUrls = (rawUrls) => {
+  const list = Array.isArray(rawUrls) ? rawUrls : String(rawUrls || "").split(/[
+,]+/);
+  return list.map((u) => String(u || "").trim()).filter((u) => u && !isEmptyOrPlaceholder(u));
+};
+
 const renderGallery = (rawUrls) => {
+  const secGallery = document.getElementById("sec-gallery");
+  const galleryTitle = document.getElementById("galleryTitle");
   const container = document.getElementById("galleryContainer");
-  if (!container || !rawUrls.length) return;
-  const urls = rawUrls.slice(0, 5);
+  const heroStrip = document.getElementById("heroStrip");
+  const stripTrack = document.getElementById("stripTrack");
+
+  const urls = normalizeGalleryUrls(rawUrls).slice(0, 5);
+
+  if (!urls.length) {
+    if (container) container.innerHTML = "";
+    if (galleryTitle) galleryTitle.style.display = "none";
+    if (secGallery) secGallery.style.display = "none";
+    if (stripTrack) stripTrack.innerHTML = "";
+    if (heroStrip) heroStrip.style.display = "none";
+    return;
+  }
+
+  if (secGallery) secGallery.style.display = "";
+  if (galleryTitle) galleryTitle.style.display = "";
+
+  if (stripTrack && heroStrip) {
+    const stripImgs = urls.map((u, i) => driveToImg(u, `foto-${i + 1}.jpg`));
+    stripTrack.innerHTML = [...stripImgs, ...stripImgs]
+      .map((src, i) => `<img referrerpolicy="no-referrer" src="${src}" alt="Strip ${(i % urls.length) + 1}" />`)
+      .join("");
+    stripTrack.querySelectorAll("img").forEach((imgEl, i) => attachDriveFallback(imgEl, urls[i % urls.length], `foto-${(i % urls.length) + 1}.jpg`));
+    heroStrip.style.display = "";
+  }
+
+  if (!container) return;
+
   if (urls.length === 5) {
     const decos = [
       '<span class="deco-kraft"></span><span class="deco-clip"></span>',
@@ -1185,7 +1220,8 @@ const renderGallery = (rawUrls) => {
     `).join("")}</div>`;
     container.querySelectorAll("img").forEach((imgEl, idx) => attachDriveFallback(imgEl, urls[idx], `foto-${idx + 1}.jpg`));
   } else {
-    container.innerHTML = `<div class="gal" id="galleryGrid">${urls.map((u, i) => {
+    const countClass = `count-${urls.length}`;
+    container.innerHTML = `<div class="gal ${countClass}" id="galleryGrid">${urls.map((u, i) => {
       const isFull = urls.length === 1 || (urls.length === 3 && i === 0);
       return `<img referrerpolicy="no-referrer" class="${isFull ? "full " : ""}zoom-in" src="${driveToImg(u, `foto-${i + 1}.jpg`)}" alt="Galeri ${i + 1}" />`;
     }).join("")}</div>`;
@@ -1310,16 +1346,7 @@ const applyDataToDom = (data) => {
   const parsedTarget = parseIndoDate(data.weddingDate || akad.date, akad.time);
   if (parsedTarget) { targetMs = parsedTarget; tick(); }
 
-  if (data.fotoGalRaw) {
-    const parsedUrls = data.fotoGalRaw.split(/[\n,]+/).map((u) => u.trim()).filter(Boolean);
-    if (parsedUrls.length) {
-      const stripImgs = parsedUrls.map((u, i) => driveToImg(u, `foto-${i + 1}.jpg`));
-      const stripTrack = document.getElementById("stripTrack");
-      stripTrack.innerHTML = [...stripImgs, ...stripImgs].map((src, i) => `<img referrerpolicy="no-referrer" src="${src}" alt="Strip ${(i % parsedUrls.length) + 1}" />`).join("");
-      stripTrack.querySelectorAll("img").forEach((imgEl, i) => attachDriveFallback(imgEl, parsedUrls[i % parsedUrls.length], `foto-${(i % parsedUrls.length) + 1}.jpg`));
-      renderGallery(parsedUrls);
-    }
-  }
+  renderGallery(data.fotoGalRaw || "");
 
   if (data.musikRaw) {
     const val = String(data.musikRaw).trim();
