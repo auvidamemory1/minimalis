@@ -1432,9 +1432,76 @@ async function loadSpreadsheetData() {
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 5000);
-    const res = await fetch(SHEET_URL, { signal: controller.signal, cache: "no-store" });
-    clearTimeout(timer);
-    const text = await res.text();
+    let text = "";
+    try {
+      const res = await fetch(SHEET_URL, { signal: controller.signal, cache: "no-store" });
+      clearTimeout(timer);
+      text = await res.text();
+    } catch (_) {
+      clearTimeout(timer);
+      const csvUrl = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}&_=${Date.now()}`;
+      const r2 = await fetch(csvUrl, { cache: "no-store" });
+      const csvText = await r2.text();
+      const lines = csvText.split(/\r?\n/).filter(Boolean);
+      if (lines.length > 1) {
+        const parseCsvLine = (line) => {
+          const out = [];
+          let cur = "", q = false;
+          for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (ch === '"') {
+              if (q && line[i + 1] === '"') { cur += '"'; i++; }
+              else q = !q;
+            } else if (ch === ',' && !q) { out.push(cur); cur = ""; }
+            else cur += ch;
+          }
+          out.push(cur);
+          return out;
+        };
+        const headers = parseCsvLine(lines[0]);
+        const dataRows = lines.slice(1).map((l) => parseCsvLine(l));
+        const pickRow = weddingSlug
+          ? (dataRows.find((r) => r.some((v) => makeSlug(v) === weddingSlug.toLowerCase())) || dataRows[0])
+          : (dataRows.find((r) => String(r[7] || r[8] || "").trim()) || dataRows[0]);
+        if (pickRow) {
+          const byHdr = (keys) => {
+            const idx = headers.findIndex((h) => keys.some((k) => String(h || "").toLowerCase().includes(k)));
+            return idx > -1 ? String(pickRow[idx] || "").trim() : "";
+          };
+          const parsedCsv = {
+            tema: byHdr(["warna", "theme"]) || String(pickRow[5] || "").trim(),
+            musikRaw: byHdr(["musik"]) || String(pickRow[6] || "").trim(),
+            coverTitle: byHdr(["nama cover"]) || String(pickRow[7] || "").trim(),
+            brideName: byHdr(["nama lengkap mempelai wanita"]) || String(pickRow[8] || "").trim(),
+            brideParents: byHdr(["orang tua mempelai wanita"]) || String(pickRow[9] || "").trim(),
+            groomName: byHdr(["nama lengkap mempelai pria"]) || String(pickRow[10] || "").trim(),
+            groomParents: byHdr(["orang tua mempelai pria"]) || String(pickRow[11] || "").trim(),
+            weddingDate: byHdr(["tanggal pernikahan"]) || String(pickRow[12] || "").trim(),
+            akadRaw: byHdr(["detail akad"]) || String(pickRow[13] || "").trim(),
+            resepsiRaw: byHdr(["detail resepsi"]) || String(pickRow[14] || "").trim(),
+            loc1: String(pickRow[15] || "").trim(),
+            map1: String(pickRow[16] || "").trim(),
+            loc2Raw: String(pickRow[17] || "").trim(),
+            map2Raw: String(pickRow[18] || "").trim(),
+            story1: byHdr(["awal pertemuan"]) || String(pickRow[19] || "").trim(),
+            story2: byHdr(["perjalanan bersama"]) || String(pickRow[20] || "").trim(),
+            story3: byHdr(["komitmen"]) || String(pickRow[21] || "").trim(),
+            fotoCover: byHdr(["foto cover"]) || String(pickRow[22] || "").trim(),
+            fotoBride: byHdr(["foto mempelai wanita", "foto wanita"]) || String(pickRow[23] || "").trim(),
+            fotoGroom: byHdr(["foto mempelai pria", "foto pria"]) || String(pickRow[24] || "").trim(),
+            fotoGalRaw: byHdr(["foto galeri", "galeri"]) || String(pickRow[25] || "").trim(),
+            bank1: String(pickRow[26] || "").trim(),
+            bank2: String(pickRow[27] || "").trim(),
+            giftAddr: byHdr(["alamat kirim kado"]) || String(pickRow[28] || "").trim(),
+            agama: byHdr(["agama", "religion"]),
+            quoteCustom: byHdr(["kutipan", "quote", "ayat"])
+          };
+          try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(parsedCsv)); } catch (_) {}
+          applyDataToDom(parsedCsv);
+        }
+      }
+      return;
+    }
     const jsonStart = text.indexOf("{"), jsonEnd = text.lastIndexOf("}");
     if (jsonStart === -1 || jsonEnd === -1) return;
     const json = JSON.parse(text.slice(jsonStart, jsonEnd + 1));
